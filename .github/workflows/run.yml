@@ -42,13 +42,13 @@ jobs:
       - name: Boot emulator, install, run, capture logcat
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 25
+          api-level: 30
           target: google_apis
-          arch: x86
+          arch: x86_64
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: |
-            adb install -r app.apk || adb install -r -d app.apk || true
+            adb install -r app.apk
             adb shell mkdir -p /sdcard/Android/data/com.ea.gp.fifaworld/data
             adb push dbx/db /sdcard/Android/data/com.ea.gp.fifaworld/data/ || true
             adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
