@@ -62,7 +62,8 @@ jobs:
             adb push user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
             adb shell chmod 644 /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/data/com.ea.gp.fifaworld/user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
             adb shell ls -l /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/data/com.ea.gp.fifaworld/user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
-            for f in platform.ini product.ini; do if [ -f "$f" ]; then echo "pushing $f"; adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true; fi; done
+            for f in platform.ini product.ini; do if [ -f "$f" ]; then echo "pushing $f"; adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true; adb shell chmod 644 "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true; fi; done
+            adb shell ls -l /sdcard/Android/data/com.ea.gp.fifaworld/ || true
             adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files_before.txt || true
             adb logcat -c || true
             adb shell am start -n com.ea.gp.fifaworld/.fifa || true
