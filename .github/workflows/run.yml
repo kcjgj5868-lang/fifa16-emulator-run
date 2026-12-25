@@ -332,33 +332,15 @@ jobs:
             adb shell setenforce 0 || true
             echo "getenforce after: $(adb shell getenforce)"
             echo "whoami: $(adb shell whoami)"
-            adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
-            adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
-            adb shell appops set com.ea.gp.fifaworld MANAGE_EXTERNAL_STORAGE allow || true
             echo '--- df on emulator ---'
             adb shell df -h /data /sdcard > df_emu.txt || true
             cat df_emu.txt || true
             adb shell df -k /data > df_emuk.txt || true
             cat df_emuk.txt || true
-            FREE_KB=$(adb shell df -k /data | awk 'NR==2 {print $4}' | tr -d '\r')
+            FREE_KB=$(adb shell df -k /data | tr -d '\r' | grep -E '^/dev' | tail -n 1 | awk '{print $4}')
             echo "free_kb_on_data=$FREE_KB"
             adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
-            if [ "${FREE_KB:-0}" -ge 13631488 ]; then
-              echo '--- enough space: pushing full pack ---'
-              adb push pack.tar /sdcard/pack.tar || true
-              adb shell 'cd /sdcard && tar -xf pack.tar && rm -f pack.tar && ls' > untar.txt || true
-              cat untar.txt || true
-              adb shell 'mv /sdcard/obb/* /sdcard/Android/obb/com.ea.gp.fifaworld/' || true
-              adb shell 'mv /sdcard/data/* /sdcard/Android/data/com.ea.gp.fifaworld/' || true
-            else
-              echo '--- NOT enough space on emulator: pushing only obb ---'
-              echo "free_kb=$FREE_KB below 13 GiB" > untar.txt
-              mkdir -p obb_only
-              tar -xf pack.tar -C obb_only obb || tar -xf pack.tar -C obb_only || true
-              du -sh obb_only || true
-              ls -lR obb_only | head -20 || true
-              adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
-            fi
+            if [ "${FREE_KB:-0}" -ge 13631488 ]; then echo '--- enough space: pushing full pack ---'; adb push pack.tar /sdcard/pack.tar || true; adb shell 'cd /sdcard && tar -xf pack.tar && rm -f pack.tar && ls' > untar.txt || true; cat untar.txt || true; adb shell 'mv /sdcard/obb/* /sdcard/Android/obb/com.ea.gp.fifaworld/' || true; adb shell 'mv /sdcard/data/* /sdcard/Android/data/com.ea.gp.fifaworld/' || true; else echo '--- NOT enough space on emulator: pushing only obb ---'; echo "free_kb=$FREE_KB below 13 GiB" > untar.txt; cat untar.txt; rm -f pack.tar.bak; mkdir -p obb_only; tar -xf pack.tar -C obb_only obb || tar -xf pack.tar -C obb_only || true; du -sh obb_only || true; ls -lR obb_only | head -20 || true; adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true; fi
             adb shell ls -l /sdcard/Android/obb/com.ea.gp.fifaworld > obb_list.txt || true
             cat obb_list.txt || true
             adb shell du -sh /sdcard/Android/obb/com.ea.gp.fifaworld >> obb_list.txt || true
@@ -372,6 +354,9 @@ jobs:
             adb shell chmod 644 /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/user/0/com.ea.gp.fifaworld/user.ini || true
             adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
             adb install -r app.apk
+            adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
+            adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+            adb shell appops set com.ea.gp.fifaworld MANAGE_EXTERNAL_STORAGE allow || true
             adb logcat -c || true
             adb shell am start -n com.ea.gp.fifaworld/.fifa || true
             sleep 3
