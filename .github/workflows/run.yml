@@ -5,7 +5,7 @@ on:
 
 env:
   URL_PART2: "https://download2441.mediafire.com/sxd6pls77uzgfZDKiL46MqYCNvVPIny4ToGKVrCCxVQWjSBLr2nJ-JW4M8qckVdCkZS03oLTZNyin1MEopC_XaWShyS_Zzx3nrJJsjOnlwVOplGV5aesGuEHJPu_lI9RrfgZjQc8IFqBSPgfIKBbvEXHhTMIqIz_iGmQKOsSJM7ipQ/roptaoeiod4bu9h/PART+2+%28data%29.xapk"
-  URL_PART1: "https://download2449.mediafire.com/4bzox8y6yqfg1VODAM5UklMGIo2u1XLR9prMtoK6xX4SkoiS0P_VS2IQWodoqPlsjhTPr99EidtRiqZslzkDF_reU8n7MxPndlqrgJdqD-3evNBpVlE-xB7Yo3jPzGqFN5T6iAhn9ecV0ml3QcJiZX1Z81AG3aBrnsAd_Vy-vXIQtEw/zfrt08zg94qv4gm/PART+1+%28obb%29.xapk"
+  URL_PART1: "https://download2449.mediafire.com/hli6rt88e0wg-PwPcFoTnpM-Ibq0NvZ2ZqAZ8BTlKKmflIb4dFwB-cr20lgkT02yTKdq1-7ax44UNyxsjMwMzzA97ITm1k7d9S4hePgELRC7ZHtLhwhKcQlrJ5H7VxHYdlZ3MLtu8aGG_UuCU74zLoQmoACTihmCKJrNylbVyyw/zfrt08zg94qv4gm/PART+1+%28obb%29.xapk"
 
 jobs:
   run:
