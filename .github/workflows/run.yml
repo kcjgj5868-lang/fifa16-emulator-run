@@ -46,7 +46,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 6144
           script: |
             adb install -r app.apk
             adb root || true
@@ -62,6 +62,7 @@ jobs:
             adb push user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
             adb shell chmod 644 /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/data/com.ea.gp.fifaworld/user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
             adb shell ls -l /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/data/com.ea.gp.fifaworld/user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
+            for f in platform.ini product.ini; do if [ -f "$f" ]; then echo "pushing $f"; adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true; fi; done
             adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files_before.txt || true
             adb logcat -c || true
             adb shell am start -n com.ea.gp.fifaworld/.fifa || true
@@ -111,6 +112,21 @@ jobs:
             adb shell find / -name 'log_fifa*' 2>/dev/null | head -20 > logfifa.txt || true
             cat logfifa.txt || true
             wc -l logcat.txt logcat_dump.txt hits.txt || true
+
+      - name: Screenshot preview (base64)
+        if: always()
+        run: |
+          if [ -f shot1.png ]; then
+            ls -l shot1.png
+            if command -v convert >/dev/null; then convert shot1.png -resize 640x -quality 45 small.jpg; else cp shot1.png small.jpg; fi
+            ls -l small.jpg
+            echo "BEGINB64"
+            base64 -w0 small.jpg
+            echo
+            echo "ENDB64"
+          else
+            echo "no shot1.png"
+          fi
 
       - name: Upload results
         if: always()
