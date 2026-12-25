@@ -339,8 +339,13 @@ jobs:
             cat df_emuk.txt || true
             FREE_KB=$(adb shell df -k /data | tr -d '\r' | grep -E '^/dev' | tail -n 1 | awk '{print $4}')
             echo "free_kb_on_data=$FREE_KB"
+            echo "${FREE_KB:-0}" > freekb.txt
             adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
-            if [ "${FREE_KB:-0}" -ge 13631488 ]; then echo '--- enough space: pushing full pack ---'; adb push pack.tar /sdcard/pack.tar || true; adb shell 'cd /sdcard && tar -xf pack.tar && rm -f pack.tar && ls' > untar.txt || true; cat untar.txt || true; adb shell 'mv /sdcard/obb/* /sdcard/Android/obb/com.ea.gp.fifaworld/' || true; adb shell 'mv /sdcard/data/* /sdcard/Android/data/com.ea.gp.fifaworld/' || true; else echo '--- NOT enough space on emulator: pushing only obb ---'; echo "free_kb=$FREE_KB below 13 GiB" > untar.txt; cat untar.txt; rm -f pack.tar.bak; mkdir -p obb_only; tar -xf pack.tar -C obb_only obb || tar -xf pack.tar -C obb_only || true; du -sh obb_only || true; ls -lR obb_only | head -20 || true; adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true; fi
+            if [ "$(cat freekb.txt)" -ge 13631488 ]; then echo '--- enough space: pushing full pack ---'; adb push pack.tar /sdcard/pack.tar || true; adb shell 'cd /sdcard && tar -xf pack.tar && rm -f pack.tar && ls' > untar.txt || true; cat untar.txt || true; adb shell 'mv /sdcard/obb/* /sdcard/Android/obb/com.ea.gp.fifaworld/' || true; adb shell 'mv /sdcard/data/* /sdcard/Android/data/com.ea.gp.fifaworld/' || true; else echo '--- NOT enough space on emulator: pushing only obb ---'; echo "free_kb=$FREE_KB below 13 GiB" > untar.txt; cat untar.txt; rm -f pack.tar.bak; mkdir -p obb_only; tar -xf pack.tar -C obb_only obb || tar -xf pack.tar -C obb_only || true; du -sh obb_only || true; ls -lR obb_only | head -20 || true; adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true; fi
+            tar -tvf pack.tar | awk '$6 ~ /^data\// {s+=$3} END {print s+0}' > databytes.txt; echo "data_bytes=$(cat databytes.txt)"
+            if [ "$(cat freekb.txt)" -gt $(( $(cat databytes.txt) / 1024 + 204800 )) ]; then echo '--- data part fits: pushing data ---'; mkdir -p data_only; tar -xf pack.tar -C data_only data || true; du -sh data_only || true; ls -lR data_only | head -15 || true; adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true; else echo '--- data part too big: pushing Speech only ---'; mkdir -p sp_only; tar -xf pack.tar -C sp_only --wildcards 'data/Speech/*' || true; du -sh sp_only || true; adb push sp_only/data/Speech/. /sdcard/Android/data/com.ea.gp.fifaworld/Speech/ || true; fi
+            adb shell du -sh /sdcard/Android/data/com.ea.gp.fifaworld >> databytes.txt || true
+            cat databytes.txt || true
             adb shell ls -l /sdcard/Android/obb/com.ea.gp.fifaworld > obb_list.txt || true
             cat obb_list.txt || true
             adb shell du -sh /sdcard/Android/obb/com.ea.gp.fifaworld >> obb_list.txt || true
@@ -357,43 +362,97 @@ jobs:
             adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
             adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
             adb shell appops set com.ea.gp.fifaworld MANAGE_EXTERNAL_STORAGE allow || true
+            echo '--- RUN A: user.ini as-is (ONLINE + LOGGING) ---'
             adb logcat -c || true
             adb shell am start -n com.ea.gp.fifaworld/.fifa || true
             sleep 3
-            adb shell pidof com.ea.gp.fifaworld > pid.txt || true
-            echo "pid: $(cat pid.txt)"
-            sleep 25
-            adb exec-out screencap -p > shot_early.png || true
-            (timeout 420 adb logcat -v time > logcat.txt) || true
-            adb exec-out screencap -p > shot1.png || true
-            adb logcat -d -v time > logcat_dump.txt || true
-            adb shell pidof com.ea.gp.fifaworld > alive.txt || true
-            echo "alive at end: $(cat alive.txt)"
-            adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files.txt || true
-            adb shell ls -l /sdcard/Android/obb/com.ea.gp.fifaworld > obb_after.txt || true
-            grep -i -E 'IniLoad|user\.ini|log_fifa|startupconsole|directip' logcat.txt logcat_dump.txt > hits.txt || true
-            echo '--- hits ---'
-            cat hits.txt || true
-            echo '--- engine ---'
-            grep -i -E 'wrap_printf|FIFA14|IniLoad|startupconsole|user\.ini|dirty|obb' logcat.txt | head -200 > engine.txt || true
-            cat engine.txt || true
-            echo '--- exceptions ---'
-            grep -i -E 'Exception|FATAL|SIGSEGV|abort|Fatal signal' logcat.txt | tail -60 > crash.txt || true
-            cat crash.txt || true
-            echo '--- log file search ---'
-            adb shell "find /sdcard/Android/data/com.ea.gp.fifaworld /data/user/0/com.ea.gp.fifaworld -type f -name 'fifa*' -o -type f -name '*.log' -o -type f -name '*.txt'" 2>/dev/null | head -40 > logfiles.txt || true
-            cat logfiles.txt || true
-            LOGF=$(adb shell find / -name 'log_fifa*' 2>/dev/null | head -1 | tr -d '\r')
-            echo "logfile: $LOGF"
-            if [ -n "$LOGF" ]; then adb shell "head -50 $LOGF" > logfifa_head.txt || true; cat logfifa_head.txt || true; fi
-            adb shell 'cat /data/user/0/com.ea.gp.fifaworld/files/f16preview/preview_internal.log 2>/dev/null | head -100' > preview.txt || true
-            cat preview.txt || true
-            wc -l logcat.txt logcat_dump.txt hits.txt || true
+            adb shell pidof com.ea.gp.fifaworld > pidA.txt || true
+            echo "pidA: $(cat pidA.txt)"
+            sleep 22
+            adb exec-out screencap -p > shotA_early.png || true
+            (timeout 150 adb logcat -v time > logcatA.txt) || true
+            adb exec-out screencap -p > shotA.png || true
+            adb logcat -d -v time > logcatA_dump.txt || true
+            adb shell pidof com.ea.gp.fifaworld > aliveA.txt || true
+            echo "aliveA: $(cat aliveA.txt)"
+            adb shell dumpsys activity exit-info com.ea.gp.fifaworld > exitA.txt 2>&1 || true
+            echo '--- exit-info A ---'
+            cat exitA.txt || true
+            adb shell ls -lR /storage/emulated/0/Documents > docsA.txt 2>&1 || true
+            echo '--- documents A ---'
+            cat docsA.txt || true
+            adb shell 'wc -l < /storage/emulated/0/Documents/FIFA16Preview/preview.log 2>/dev/null' | tr -d '\r' > previewlinesA.txt || true
+            echo "preview_lines_A=$(cat previewlinesA.txt)"
+            adb shell 'cat /storage/emulated/0/Documents/FIFA16Preview/preview.log 2>/dev/null | head -200' > previewA.txt || true
+            echo '--- preview A (head 200) ---'
+            cat previewA.txt || true
+            grep -i -E 'IniLoad|user\.ini|log_fifa|startupconsole|directip' logcatA.txt logcatA_dump.txt > hitsA.txt || true
+            echo '--- hits A ---'
+            cat hitsA.txt || true
+            grep -i -E 'wrap_printf|FIFA14|IniLoad|startupconsole|user\.ini|dirty|obb|CA certs|Mounting' logcatA.txt > engineA.txt || true
+            echo '--- engine A tail 40 ---'
+            tail -40 engineA.txt || true
+            grep -i -E 'Exception|FATAL|SIGSEGV|abort|Fatal signal|has died|Force stopping' logcatA.txt > crashA.txt || true
+            echo '--- crash A ---'
+            cat crashA.txt || true
+            adb logcat -d -v time | grep -E 'fifaworld|FIFA' > fifaonlyA.txt 2>/dev/null || true
+            echo '--- fifaonly A tail 40 ---'
+            tail -40 fifaonlyA.txt || true
+            echo '--- switching to LOGGING-only user.ini ---'
+            adb shell am force-stop com.ea.gp.fifaworld || true
+            adb push user_logging_only.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
+            adb push user_logging_only.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini || true
+            adb push user_logging_only.ini /data/user/0/com.ea.gp.fifaworld/files/user.ini || true
+            adb push user_logging_only.ini /data/user/0/com.ea.gp.fifaworld/user.ini || true
+            adb shell chmod 644 /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/user/0/com.ea.gp.fifaworld/user.ini || true
+            adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
+            echo '--- RUN B: user.ini LOGGING only, no ONLINE section ---'
+            adb logcat -c || true
+            adb shell am start -n com.ea.gp.fifaworld/.fifa || true
+            sleep 3
+            adb shell pidof com.ea.gp.fifaworld > pidB.txt || true
+            echo "pidB: $(cat pidB.txt)"
+            sleep 22
+            adb exec-out screencap -p > shotB_early.png || true
+            (timeout 150 adb logcat -v time > logcatB.txt) || true
+            adb exec-out screencap -p > shotB.png || true
+            adb logcat -d -v time > logcatB_dump.txt || true
+            adb shell pidof com.ea.gp.fifaworld > aliveB.txt || true
+            echo "aliveB: $(cat aliveB.txt)"
+            adb shell dumpsys activity exit-info com.ea.gp.fifaworld > exitB.txt 2>&1 || true
+            echo '--- exit-info B ---'
+            cat exitB.txt || true
+            adb shell ls -lR /storage/emulated/0/Documents > docsB.txt 2>&1 || true
+            echo '--- documents B ---'
+            cat docsB.txt || true
+            adb shell 'wc -l < /storage/emulated/0/Documents/FIFA16Preview/preview.log 2>/dev/null' | tr -d '\r' > previewlinesB.txt || true
+            echo "preview_lines_B=$(cat previewlinesB.txt)"
+            adb shell 'cat /storage/emulated/0/Documents/FIFA16Preview/preview.log 2>/dev/null | head -200' > previewB.txt || true
+            echo '--- preview B (head 200) ---'
+            cat previewB.txt || true
+            grep -i -E 'IniLoad|user\.ini|log_fifa|startupconsole|directip' logcatB.txt logcatB_dump.txt > hitsB.txt || true
+            echo '--- hits B ---'
+            cat hitsB.txt || true
+            grep -i -E 'wrap_printf|FIFA14|IniLoad|startupconsole|user\.ini|dirty|obb|CA certs|Mounting' logcatB.txt > engineB.txt || true
+            echo '--- engine B tail 40 ---'
+            tail -40 engineB.txt || true
+            grep -i -E 'Exception|FATAL|SIGSEGV|abort|Fatal signal|has died|Force stopping' logcatB.txt > crashB.txt || true
+            echo '--- crash B ---'
+            cat crashB.txt || true
+            adb logcat -d -v time | grep -E 'fifaworld|FIFA' > fifaonlyB.txt 2>/dev/null || true
+            echo '--- fifaonly B tail 40 ---'
+            tail -40 fifaonlyB.txt || true
+            echo '--- SUMMARY A vs B (last engine line each) ---'
+            tail -3 engineA.txt || true
+            tail -3 engineB.txt || true
+            wc -l logcatA.txt logcatB.txt hitsA.txt hitsB.txt || true
+            adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > filesB.txt || true
+            head -20 filesB.txt || true
 
       - name: Screenshot preview (base64)
         if: always()
         run: |
-          for pair in "shot1.png:BEGINB64:ENDB64" "shot_early.png:BEGINB64E:ENDB64E"; do
+          for pair in "shotA.png:BEGINB64:ENDB64" "shotA_early.png:BEGINB64E:ENDB64E" "shotB.png:BEGINB64B:ENDB64B" "shotB_early.png:BEGINB64BE:ENDB64BE"; do
             f="${pair%%:*}"; rest="${pair#*:}"; b="${rest%%:*}"; e="${rest##*:}"
             if [ -f "$f" ]; then
               ls -l "$f"
@@ -411,10 +470,30 @@ jobs:
         with:
           name: fifa-log
           path: |
-            logcat.txt
-            logcat_dump.txt
-            shot1.png
-            shot_early.png
+            logcatA.txt
+            logcatA_dump.txt
+            logcatB.txt
+            logcatB_dump.txt
+            shotA.png
+            shotA_early.png
+            shotB.png
+            shotB_early.png
+            exitA.txt
+            exitB.txt
+            docsA.txt
+            docsB.txt
+            previewA.txt
+            previewB.txt
+            hitsA.txt
+            hitsB.txt
+            engineA.txt
+            engineB.txt
+            crashA.txt
+            crashB.txt
+            fifaonlyA.txt
+            fifaonlyB.txt
+            databytes.txt
+            freekb.txt
             df.txt
             df_emu.txt
             df_emuk.txt
@@ -422,13 +501,5 @@ jobs:
             id.txt
             obb_list.txt
             obb_after.txt
-            alive.txt
-            pid.txt
-            files.txt
-            hits.txt
-            engine.txt
-            crash.txt
-            logfiles.txt
-            logfifa_head.txt
-            preview.txt
+            filesB.txt
           if-no-files-found: warn
