@@ -26,6 +26,22 @@ jobs:
           ls -l part1.xapk part2.xapk
           df -h /
 
+      - name: Verify downloads
+        run: |
+          for f in part1.xapk part2.xapk; do
+            size=$(stat -c%s "$f")
+            echo "== $f size: $size bytes"
+            head -c 300 "$f" | tr -d '\000' | head -5
+            if [ "$size" -lt 104857600 ]; then
+              if [ "$(head -c 2 "$f")" = "PK" ]; then
+                echo "WARNING: $f is under 100 MB but starts with the zip magic 'PK' - continuing"
+              else
+                echo "ERROR: $f is under 100 MB and is not a zip - the download is not the real file"
+                exit 1
+              fi
+            fi
+          done
+
       - name: Extract apk, db and obb
         run: |
           mkdir -p out
