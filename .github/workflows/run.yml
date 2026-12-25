@@ -294,8 +294,9 @@ jobs:
         run: |
           set -e
           i=0
-          for id in $IDS; do
+          for id in $(echo "$IDS" | tr -d '"'); do
             f=$(printf "p_%03d" $i)
+            echo "chunk $f id=$id"
             curl -fsSL --retry 5 --retry-delay 3 -o "$f" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
             i=$((i+1))
           done
