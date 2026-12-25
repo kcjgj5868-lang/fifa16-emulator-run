@@ -126,6 +126,18 @@ jobs:
             LOGF=$(adb shell find / -name 'log_fifa*' 2>/dev/null | head -1 | tr -d '\r')
             echo "logfile: $LOGF"
             if [ -n "$LOGF" ]; then adb shell "head -50 $LOGF" > logfifa_head.txt || true; cat logfifa_head.txt || true; fi
+            echo '--- any fifa/log/txt files in app dirs ---'
+            adb shell "find /sdcard/Android/data/com.ea.gp.fifaworld /data/user/0/com.ea.gp.fifaworld -type f -name 'fifa*' -o -type f -name '*.log' -o -type f -name '*.txt'" 2>/dev/null | head -40 > anyfiles.txt || true
+            cat anyfiles.txt || true
+            echo '--- files newer than pushed user.ini ---'
+            adb shell "find /sdcard/Android/data/com.ea.gp.fifaworld /data/user/0/com.ea.gp.fifaworld -type f -newer /sdcard/Android/data/com.ea.gp.fifaworld/user.ini" 2>/dev/null | head -40 > newer.txt || true
+            cat newer.txt || true
+            echo '--- game process log (full + last 60) ---'
+            GPID=$(cat pid.txt | tr -d '\r' | head -1)
+            if [ -n "$GPID" ]; then adb logcat -d --pid=$GPID -v time > proc_full.txt || true; wc -l proc_full.txt || true; tail -60 proc_full.txt > proclast.txt || true; cat proclast.txt || true; else echo 'no pid' > proclast.txt; fi
+            echo '--- crash markers ---'
+            grep -i -E 'Exception|SIGSEGV|abort|Fatal signal|ANR in com.ea' logcat.txt | tail -40 > crash.txt || true
+            cat crash.txt || true
             wc -l logcat.txt logcat_dump.txt hits.txt || true
 
       - name: Screenshot preview (base64)
@@ -174,5 +186,10 @@ jobs:
             files2.txt
             logfifa.txt
             logfifa_head.txt
+            anyfiles.txt
+            newer.txt
+            proc_full.txt
+            proclast.txt
+            crash.txt
             logs
           if-no-files-found: warn
