@@ -66,10 +66,18 @@ jobs:
             adb shell ls -l /sdcard/Android/data/com.ea.gp.fifaworld/ || true
             adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files_before.txt || true
             adb logcat -c || true
+            adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
+            adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+            adb shell appops set com.ea.gp.fifaworld MANAGE_EXTERNAL_STORAGE allow || true
+            adb shell appops set com.ea.gp.fifaworld android:legacy_storage allow || true
+            echo '--- granted permissions ---'
+            adb shell dumpsys package com.ea.gp.fifaworld | grep -i -E 'READ_EXTERNAL|WRITE_EXTERNAL|MANAGE_EXTERNAL|legacy_storage' | head -12 || true
             adb shell am start -n com.ea.gp.fifaworld/.fifa || true
             sleep 3
             adb shell pidof com.ea.gp.fifaworld > pid.txt || true
             echo "pid: $(cat pid.txt)"
+            sleep 22
+            adb exec-out screencap -p > shot_early.png || true
             (timeout 240 adb logcat -v time > logcat.txt) || true
             adb exec-out screencap -p > shot1.png || true
             adb logcat -d -v time > logcat_dump.txt || true
@@ -125,6 +133,13 @@ jobs:
             base64 -w0 small.jpg
             echo
             echo "ENDB64"
+            if [ -f shot_early.png ]; then
+              if command -v convert >/dev/null; then convert shot_early.png -resize 640x -quality 45 small_early.jpg; else cp shot_early.png small_early.jpg; fi
+              echo "BEGINB64E"
+              base64 -w0 small_early.jpg
+              echo
+              echo "ENDB64E"
+            fi
           else
             echo "no shot1.png"
           fi
@@ -138,6 +153,7 @@ jobs:
             logcat.txt
             logcat_dump.txt
             shot1.png
+            shot_early.png
             files.txt
             files_before.txt
             hits.txt
