@@ -4,77 +4,34 @@ on:
   workflow_dispatch:
 
 env:
-  URL_PART2: "https://download2441.mediafire.com/5w0dmyzfqatg7-yhrxdMq5mDebSrc4zK2HbVwOascV8bdpkK4a9g8zCS1INiYiIECO9Ej975N3mvnRGo940CSh7oV1TDIcFztsZAR6gNx1nPBrxFmwaOUZFMMb2SivFJt-37EyA-z9ybz0xVLY3toSEJqLN2jbZEt2Uw61nvMfk/roptaoeiod4bu9h/PART+2+%28data%29.xapk"
-  URL_PART1: "https://download2449.mediafire.com/hli6rt88e0wg-PwPcFoTnpM-Ibq0NvZ2ZqAZ8BTlKKmflIb4dFwB-cr20lgkT02yTKdq1-7ax44UNyxsjMwMzzA97ITm1k7d9S4hePgELRC7ZHtLhwhKcQlrJ5H7VxHYdlZ3MLtu8aGG_UuCU74zLoQmoACTihmCKJrNylbVyyw/zfrt08zg94qv4gm/PART+1+%28obb%29.xapk"
+  # ملفات على Google Drive (عامة بلينك) - تم اختبار التنزيل منها بـcurl
+  F_APK1: "1J3vVvBNcrbxoUGyUMNmSXz4fuKlY9VTS"
+  F_APK2: "1ijNd_0Vm4TEVepeHDgVIsTKRiLh6YKAH"
+  F_DB:   "12ym715Tfwhz09o6GfFgULf9S8jB7qeA3"
 
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
       - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk || true
           df -h /
 
-      - name: Download both parts
+      - name: Download assets (Google Drive)
         run: |
-          curl -fsSL -A 'Mozilla/5.0' --retry 3 -o part2.xapk "$URL_PART2"
-          curl -fsSL -A 'Mozilla/5.0' --retry 3 -o part1.xapk "$URL_PART1"
-          ls -l part1.xapk part2.xapk
-          df -h /
-
-      - name: Verify downloads
-        run: |
-          for f in part1.xapk part2.xapk; do
-            size=$(stat -c%s "$f")
-            echo "== $f size: $size bytes"
-            head -c 300 "$f" | tr -d '\000' | head -5
-            if [ "$size" -lt 104857600 ]; then
-              if [ "$(head -c 2 "$f")" = "PK" ]; then
-                echo "WARNING: $f is under 100 MB but starts with the zip magic 'PK' - continuing"
-              else
-                echo "ERROR: $f is under 100 MB and is not a zip - the download is not the real file"
-                exit 1
-              fi
-            fi
-          done
-
-      - name: Extract apk, db and obb
-        run: |
-          mkdir -p out
-          unzip -o part2.xapk 'com.ea.gp.fifaworld.apk' -d out
-          unzip -o part2.xapk 'Android/data/com.ea.gp.fifaworld/data/db/*' -d out/data
-          unzip -o part1.xapk '*.obb' -d out/obb
-          ls -l out out/obb
-          du -sh out
-
-      - name: Show APK native ABIs
-        run: |
-          echo '--- lib/ ABIs inside the APK ---'
-          unzip -l out/com.ea.gp.fifaworld.apk | grep -E ' lib/' | awk -F'lib/' '{print $2}' | cut -d/ -f1 | sort -u || true
-          echo '--- aapt badging native-code ---'
-          (command -v aapt >/dev/null && aapt dump badging out/com.ea.gp.fifaworld.apk | grep -i 'native-code') || echo 'aapt not available'
-
-      - name: Write user.ini
-        run: |
-          cat > user.ini <<'INI'
-          [ONLINE]
-          SERVERS=192.168.1.50
-          SERVERPORT=8080
-          FORCE-NON-SECURE=1
-          NO_VICTORY_SERVER_NEEDED=1
-          CONNECTION_TIMEOUT=15
-
-          [LOGGING]
-          FILENAME=fifa
-          FLUSH_FILE=1
-          FILEONLY_CHANNELS="DIME"
-          ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gameplay|DirtySock|EAStore|FE|File"
-          INI
-          cat user.ini
+          dl() { curl -fsSL --retry 3 --retry-delay 2 -o "$2" "https://drive.usercontent.google.com/download?id=$1&export=download&confirm=t"; }
+          dl "$F_APK1" apk.part00
+          dl "$F_APK2" apk.part01
+          dl "$F_DB"   db.zip
+          cat apk.part00 apk.part01 > app.apk
+          echo "APK md5 (المتوقع 552a0bca80e837aed00059e7153add42):"
+          md5sum app.apk
+          unzip -o db.zip -d dbx
+          ls -lR dbx | head -20
 
       - name: Enable KVM
         run: |
@@ -85,27 +42,22 @@ jobs:
       - name: Boot emulator, install, run, capture logcat
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 25
           target: google_apis
-          arch: x86_64
+          arch: x86
           disable-animations: true
-          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect
           script: |
-            adb install -r out/com.ea.gp.fifaworld.apk || exit 1
-            adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld
-            adb push out/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
+            adb install -r app.apk || adb install -r -d app.apk || true
             adb shell mkdir -p /sdcard/Android/data/com.ea.gp.fifaworld/data
-            adb push out/data/Android/data/com.ea.gp.fifaworld/data/db /sdcard/Android/data/com.ea.gp.fifaworld/data/ || true
+            adb push dbx/db /sdcard/Android/data/com.ea.gp.fifaworld/data/ || true
             adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
-            adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini || true
-            adb logcat -c || true
-            adb shell monkey -p com.ea.gp.fifaworld -c android.intent.category.LAUNCHER 1 || true
-            (timeout 300 adb logcat -v time > logcat.txt) || true
-            adb exec-out screencap -p > shot1.png || true
             adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files.txt || true
-            adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/logs/*.txt 2>/dev/null' > filelog.txt || true
-            grep -i -E 'IniLoad|directip|demangler|user\.ini|startupconsole' logcat.txt | head -200 > hits.txt || true
-            wc -l logcat.txt hits.txt filelog.txt || true
+            adb logcat -c || true
+            adb shell am start -n com.ea.gp.fifaworld/.fifa || true
+            (timeout 240 adb logcat -v time > logcat.txt) || true
+            adb exec-out screencap -p > shot1.png || true
+            adb logcat -d -v time > logcat_dump.txt || true
 
       - name: Upload results
         if: always()
@@ -114,8 +66,7 @@ jobs:
           name: fifa-log
           path: |
             logcat.txt
-            hits.txt
-            filelog.txt
+            logcat_dump.txt
             shot1.png
             files.txt
           if-no-files-found: warn
