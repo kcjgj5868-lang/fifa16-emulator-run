@@ -52,12 +52,26 @@ jobs:
             adb shell mkdir -p /sdcard/Android/data/com.ea.gp.fifaworld/data
             adb push dbx/db /sdcard/Android/data/com.ea.gp.fifaworld/data/ || true
             adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
-            adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files.txt || true
+            adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini || true
+            adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files_before.txt || true
             adb logcat -c || true
             adb shell am start -n com.ea.gp.fifaworld/.fifa || true
             (timeout 240 adb logcat -v time > logcat.txt) || true
             adb exec-out screencap -p > shot1.png || true
             adb logcat -d -v time > logcat_dump.txt || true
+            adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files.txt || true
+            echo '--- full ls -R of app data dir ---'
+            cat files.txt || true
+            rm -rf logs
+            adb pull /sdcard/Android/data/com.ea.gp.fifaworld/logs logs || true
+            echo '--- pulled logs tree ---'
+            ls -lR logs || true
+            echo '--- log file contents ---'
+            find logs -type f -exec sh -c 'echo "===== $1"; cat "$1"' _ {} \; 2>/dev/null | head -800 || true
+            grep -i -E 'IniLoad|user\.ini|log_fifa|startupconsole|directip' logcat.txt logcat_dump.txt > hits.txt || true
+            echo '--- hits ---'
+            cat hits.txt || true
+            wc -l logcat.txt logcat_dump.txt hits.txt || true
 
       - name: Upload results
         if: always()
@@ -69,4 +83,7 @@ jobs:
             logcat_dump.txt
             shot1.png
             files.txt
+            files_before.txt
+            hits.txt
+            logs
           if-no-files-found: warn
