@@ -56,9 +56,18 @@ jobs:
             adb push dbx/db /sdcard/Android/data/com.ea.gp.fifaworld/data/ || true
             adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
             adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini || true
+            adb shell mkdir -p /data/user/0/com.ea.gp.fifaworld/files || true
+            adb push user.ini /data/user/0/com.ea.gp.fifaworld/files/user.ini || true
+            adb push user.ini /data/data/com.ea.gp.fifaworld/user.ini || true
+            adb push user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
+            adb shell chmod 644 /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/data/com.ea.gp.fifaworld/user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
+            adb shell ls -l /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/data/com.ea.gp.fifaworld/user.ini /data/data/com.ea.gp.fifaworld/files/user.ini || true
             adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files_before.txt || true
             adb logcat -c || true
             adb shell am start -n com.ea.gp.fifaworld/.fifa || true
+            sleep 3
+            adb shell pidof com.ea.gp.fifaworld > pid.txt || true
+            echo "pid: $(cat pid.txt)"
             (timeout 240 adb logcat -v time > logcat.txt) || true
             adb exec-out screencap -p > shot1.png || true
             adb logcat -d -v time > logcat_dump.txt || true
@@ -86,6 +95,21 @@ jobs:
             echo '--- why (grep) ---'
             grep -i -E 'fifaworld|AndroidRuntime|FATAL|obb|UnsatisfiedLink|Unity|E/' logcat.txt | head -300 > why.txt || true
             cat why.txt || true
+            echo '--- why2 (fifaworld only) ---'
+            grep -F 'com.ea.gp.fifaworld' logcat.txt | head -300 > why2.txt || true
+            cat why2.txt || true
+            echo '--- engine lines ---'
+            grep -i -E 'wrap_printf|FIFA14|IniLoad|startupconsole|user\.ini|dirty' logcat.txt | head -300 > engine.txt || true
+            cat engine.txt || true
+            echo '--- first 20 lines of game process ---'
+            PID=$(cat pid.txt | tr -d '\r' | head -1)
+            if [ -n "$PID" ]; then grep -E "\( *$PID\)" logcat.txt | head -20 > proc20.txt || true; cat proc20.txt || true; else echo 'no pid' > proc20.txt; fi
+            echo '--- files under app dirs ---'
+            adb shell find /data/user/0/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld -type f 2>/dev/null | head -50 > files2.txt || true
+            cat files2.txt || true
+            echo '--- log_fifa search ---'
+            adb shell find / -name 'log_fifa*' 2>/dev/null | head -20 > logfifa.txt || true
+            cat logfifa.txt || true
             wc -l logcat.txt logcat_dump.txt hits.txt || true
 
       - name: Upload results
@@ -104,5 +128,11 @@ jobs:
             alive.txt
             activity.txt
             obb.txt
+            why2.txt
+            engine.txt
+            proc20.txt
+            pid.txt
+            files2.txt
+            logfifa.txt
             logs
           if-no-files-found: warn
