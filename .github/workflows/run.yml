@@ -51,6 +51,9 @@ jobs:
             adb install -r app.apk
             adb root || true
             adb wait-for-device
+            echo "getenforce before: $(adb shell getenforce)"
+            adb shell setenforce 0 || adb shell su 0 setenforce 0 || true
+            echo "getenforce after: $(adb shell getenforce)"
             echo "adb shell whoami: $(adb shell whoami)"
             adb shell mkdir -p /sdcard/Android/data/com.ea.gp.fifaworld/data
             adb push dbx/db /sdcard/Android/data/com.ea.gp.fifaworld/data/ || true
@@ -120,6 +123,9 @@ jobs:
             echo '--- log_fifa search ---'
             adb shell find / -name 'log_fifa*' 2>/dev/null | head -20 > logfifa.txt || true
             cat logfifa.txt || true
+            LOGF=$(adb shell find / -name 'log_fifa*' 2>/dev/null | head -1 | tr -d '\r')
+            echo "logfile: $LOGF"
+            if [ -n "$LOGF" ]; then adb shell "head -50 $LOGF" > logfifa_head.txt || true; cat logfifa_head.txt || true; fi
             wc -l logcat.txt logcat_dump.txt hits.txt || true
 
       - name: Screenshot preview (base64)
@@ -167,5 +173,6 @@ jobs:
             pid.txt
             files2.txt
             logfifa.txt
+            logfifa_head.txt
             logs
           if-no-files-found: warn
