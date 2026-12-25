@@ -9,7 +9,7 @@ env:
 
 jobs:
   run:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +34,13 @@ jobs:
           unzip -o part1.xapk '*.obb' -d out/obb
           ls -l out out/obb
           du -sh out
+
+      - name: Show APK native ABIs
+        run: |
+          echo '--- lib/ ABIs inside the APK ---'
+          unzip -l out/com.ea.gp.fifaworld.apk | grep -E ' lib/' | awk -F'lib/' '{print $2}' | cut -d/ -f1 | sort -u || true
+          echo '--- aapt badging native-code ---'
+          (command -v aapt >/dev/null && aapt dump badging out/com.ea.gp.fifaworld.apk | grep -i 'native-code') || echo 'aapt not available'
 
       - name: Write user.ini
         run: |
@@ -64,7 +71,7 @@ jobs:
         with:
           api-level: 25
           target: google_apis
-          arch: x86
+          arch: arm64-v8a
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072
           script: |
