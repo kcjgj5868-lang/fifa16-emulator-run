@@ -9,7 +9,7 @@ env:
 
 jobs:
   run:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
@@ -69,9 +69,9 @@ jobs:
       - name: Boot emulator, install, run, capture logcat
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 25
+          api-level: 30
           target: google_apis
-          arch: arm64-v8a
+          arch: x86_64
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072
           script: |
