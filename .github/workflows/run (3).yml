@@ -1,0 +1,98 @@
+name: fifa16-logcat
+
+on:
+  workflow_dispatch:
+
+env:
+  URL_PART2: "https://download2441.mediafire.com/sxd6pls77uzgfZDKiL46MqYCNvVPIny4ToGKVrCCxVQWjSBLr2nJ-JW4M8qckVdCkZS03oLTZNyin1MEopC_XaWShyS_Zzx3nrJJsjOnlwVOplGV5aesGuEHJPu_lI9RrfgZjQc8IFqBSPgfIKBbvEXHhTMIqIz_iGmQKOsSJM7ipQ/roptaoeiod4bu9h/PART+2+%28data%29.xapk"
+  URL_PART1: "https://download2449.mediafire.com/4bzox8y6yqfg1VODAM5UklMGIo2u1XLR9prMtoK6xX4SkoiS0P_VS2IQWodoqPlsjhTPr99EidtRiqZslzkDF_reU8n7MxPndlqrgJdqD-3evNBpVlE-xB7Yo3jPzGqFN5T6iAhn9ecV0ml3QcJiZX1Z81AG3aBrnsAd_Vy-vXIQtEw/zfrt08zg94qv4gm/PART+1+%28obb%29.xapk"
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Download both parts
+        run: |
+          curl -fsSL -A 'Mozilla/5.0' --retry 3 -o part2.xapk "$URL_PART2"
+          curl -fsSL -A 'Mozilla/5.0' --retry 3 -o part1.xapk "$URL_PART1"
+          ls -l part1.xapk part2.xapk
+          df -h /
+
+      - name: Extract apk, db and obb
+        run: |
+          mkdir -p out
+          unzip -o part2.xapk 'com.ea.gp.fifaworld.apk' -d out
+          unzip -o part2.xapk 'Android/data/com.ea.gp.fifaworld/data/db/*' -d out/data
+          unzip -o part1.xapk '*.obb' -d out/obb
+          ls -l out out/obb
+          du -sh out
+
+      - name: Write user.ini
+        run: |
+          cat > user.ini <<'INI'
+          [ONLINE]
+          SERVERS=192.168.1.50
+          SERVERPORT=8080
+          FORCE-NON-SECURE=1
+          NO_VICTORY_SERVER_NEEDED=1
+          CONNECTION_TIMEOUT=15
+
+          [LOGGING]
+          FILENAME=fifa
+          FLUSH_FILE=1
+          FILEONLY_CHANNELS="DIME"
+          ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gameplay|DirtySock|EAStore|FE|File"
+          INI
+          cat user.ini
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Boot emulator, install, run, capture logcat
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 25
+          target: google_apis
+          arch: x86
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 3072
+          script: |
+            adb install -r out/com.ea.gp.fifaworld.apk || exit 1
+            adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld
+            adb push out/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
+            adb shell mkdir -p /sdcard/Android/data/com.ea.gp.fifaworld/data
+            adb push out/data/Android/data/com.ea.gp.fifaworld/data/db /sdcard/Android/data/com.ea.gp.fifaworld/data/ || true
+            adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
+            adb push user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini || true
+            adb logcat -c || true
+            adb shell monkey -p com.ea.gp.fifaworld -c android.intent.category.LAUNCHER 1 || true
+            (timeout 300 adb logcat -v time > logcat.txt) || true
+            adb exec-out screencap -p > shot1.png || true
+            adb shell ls -R /sdcard/Android/data/com.ea.gp.fifaworld > files.txt || true
+            adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/logs/*.txt 2>/dev/null' > filelog.txt || true
+            grep -i -E 'IniLoad|directip|demangler|user\.ini|startupconsole' logcat.txt | head -200 > hits.txt || true
+            wc -l logcat.txt hits.txt filelog.txt || true
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fifa-log
+          path: |
+            logcat.txt
+            hits.txt
+            filelog.txt
+            shot1.png
+            files.txt
+          if-no-files-found: warn
