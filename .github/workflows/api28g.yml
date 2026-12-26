@@ -1,0 +1,137 @@
+name: fifa16-api28g
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    name: api28-x86-full
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Restore pack and apk cache
+        id: cache-pack
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            pack.tar
+            app.apk
+          key: fifa-pack-6847928320-552a0bca
+
+      - name: Download 273 chunks (Google Drive)
+        if: steps.cache-pack.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          i=0
+          for id in $(tr -d '"' < chunk_ids.txt); do
+            f=$(printf "p_%03d" $i)
+            echo "chunk $f id=$id"
+            curl -fsSL --retry 5 --retry-delay 5 -o "$f" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
+            i=$((i+1))
+          done
+          echo "chunks: $i"
+          for f in p_*; do sz=$(stat -c%s "$f"); if [ "$sz" -lt 1000000 ]; then echo "CHUNK TOO SMALL: $f $sz bytes (Drive quota?)"; exit 1; fi; done
+          cat $(ls p_* | sort) > pack.tar
+          rm -f p_*
+
+      - name: Download APK parts
+        if: steps.cache-pack.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          curl -fsSL --retry 5 --retry-delay 5 -o apk.part00 "https://drive.usercontent.google.com/download?id=1J3vVvBNcrbxoUGyUMNmSXz4fuKlY9VTS&export=download&confirm=t"
+          curl -fsSL --retry 5 --retry-delay 5 -o apk.part01 "https://drive.usercontent.google.com/download?id=1ijNd_0Vm4TEVepeHDgVIsTKRiLh6YKAH&export=download&confirm=t"
+          for f in apk.part00 apk.part01; do
+            sz=$(stat -c%s "$f"); echo "$f $sz"
+            if [ "$sz" -lt 1000000 ]; then echo "APK PART TOO SMALL: $f $sz bytes (Drive quota?)"; exit 1; fi
+          done
+          cat apk.part00 apk.part01 > app.apk
+          rm -f apk.part00 apk.part01
+
+      - name: Verify pack and apk
+        run: |
+          SZ=$(stat -c%s pack.tar)
+          echo "pack_size=$SZ"
+          if [ "$SZ" -ne 6847928320 ]; then echo "PACK SIZE MISMATCH: $SZ != 6847928320"; exit 1; fi
+          ls -l app.apk
+          echo "552a0bca80e837aed00059e7153add42  app.apk" | md5sum -c -
+
+      - name: Save pack and apk cache
+        if: steps.cache-pack.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            pack.tar
+            app.apk
+          key: fifa-pack-6847928320-552a0bca
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator run (API 28 x86)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          target: google_apis
+          arch: x86
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -partition-size 12288
+          script: |
+            bash run_api28g.sh
+
+      - name: Screenshot preview (base64)
+        if: always()
+        run: |
+          for pair in "s1.png:B64S1:E64S1" "s2.png:B64S2:E64S2" "s3.png:B64S3:E64S3" "s4.png:B64S4:E64S4" "s5.png:B64S5:E64S5" "s6.png:B64S6:E64S6"; do
+            f="${pair%%:*}"; rest="${pair#*:}"; b="${rest%%:*}"; e="${rest##*:}"
+            if [ -f "$f" ]; then
+              ls -l "$f"
+              if command -v convert >/dev/null; then convert "$f" -resize 720x -quality 50 "small_$f.jpg"; else cp "$f" "small_$f.jpg"; fi
+              echo "$b"
+              base64 -w0 "small_$f.jpg"
+              echo
+              echo "$e"
+            fi
+          done
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fifa-api28g-full
+          path: |
+            abilist.txt
+            sdk.txt
+            wmsize.txt
+            install.txt
+            logcat.txt
+            logcat_dump.txt
+            exit.txt
+            logsdir.txt
+            logfifa_find.txt
+            files.txt
+            preview.txt
+            serverhits.txt
+            hits.txt
+            engine.txt
+            obb_list.txt
+            fifafiles.txt
+            listener.log
+            directip.txt
+            sc_listing.txt
+            s1.png
+            s2.png
+            s3.png
+            s4.png
+            s5.png
+            s6.png
+          if-no-files-found: warn
