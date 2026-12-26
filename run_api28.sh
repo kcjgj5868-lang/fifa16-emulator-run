@@ -2,6 +2,9 @@
 # API 28 x86 full run: boot the game, tap through, collect every log.
 set -u
 
+FAIL=0
+fail() { echo "FAIL: $*"; FAIL=1; }
+
 echo "=== abilist ==="
 adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
 adb shell getprop ro.build.version.sdk | tr -d '\r' | tee sdk.txt || true
@@ -51,13 +54,18 @@ adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
 
 echo "=== install ==="
 adb install -r app.apk 2>&1 | tee install.txt
-if grep -q 'Success' install.txt; then echo "INSTALL=SUCCESS"; else echo "INSTALL=FAILED"; fi
+if grep -q 'Success' install.txt; then
+  echo "INSTALL=SUCCESS"
+else
+  echo "INSTALL=FAILED"
+  fail "install failed - app.apk was rejected (corrupt or a Drive quota page?)"
+fi
 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
 
 echo "=== run with interaction ==="
 adb logcat -c || true
-timeout 200 adb logcat -v time > logcat.txt &
+timeout 260 adb logcat -v time > logcat.txt &
 LOGPID=$!
 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 sleep 3
@@ -71,21 +79,35 @@ echo "screen=${W}x${H}"
 sleep 22
 adb exec-out screencap -p > s1.png || true
 echo "s1 taken"
-# tap the start button (about 53% across, 63% down)
-X=$(( W * 534 / 1000 )); Y=$(( H * 628 / 1000 ))
-echo "tap1 at $X,$Y"
-adb shell input tap $X $Y || true
-sleep 12
-adb exec-out screencap -p > s2.png || true
-echo "s2 taken"
-# tap centre in case another screen appeared
-adb shell input tap $(( W / 2 )) $(( H / 2 )) || true
-sleep 12
-adb exec-out screencap -p > s3.png || true
-echo "s3 taken"
-sleep 25
-adb exec-out screencap -p > s4.png || true
-echo "s4 taken"
+shot=1
+# tap and compare the screenshot before/after: 0 = screen changed, 1 = unchanged
+tap_try() {
+  local label="$1" X="$2" Y="$3" prev="s${shot}.png" a b
+  echo "tap $label at $X,$Y"
+  adb shell input tap "$X" "$Y" || true
+  sleep 12
+  shot=$((shot+1))
+  adb exec-out screencap -p > "s${shot}.png" || true
+  echo "s${shot} taken ($label)"
+  a=$(md5sum "$prev" 2>/dev/null | cut -d' ' -f1)
+  b=$(md5sum "s${shot}.png" 2>/dev/null | cut -d' ' -f1)
+  if [ -n "$a" ] && [ "$a" = "$b" ]; then
+    echo "SCREEN_UNCHANGED after $label"
+    return 1
+  fi
+  echo "SCREEN_CHANGED after $label"
+  return 0
+}
+# start button first (about 53% across, 63% down); if nothing changes, try other spots
+if ! tap_try start $(( W * 534 / 1000 )) $(( H * 628 / 1000 )); then
+  tap_try center $(( W / 2 )) $(( H / 2 )) || \
+  tap_try bottom $(( W / 2 )) $(( H * 85 / 100 )) || \
+  tap_try topright $(( W * 85 / 100 )) $(( H * 15 / 100 )) || true
+fi
+sleep 20
+shot=$((shot+1))
+adb exec-out screencap -p > "s${shot}.png" || true
+echo "s${shot} taken (final)"
 adb shell pidof com.ea.gp.fifaworld > alive.txt || true
 echo "alive: $(cat alive.txt)"
 kill $LOGPID 2>/dev/null || true
@@ -141,3 +163,8 @@ echo "LOGFIFA=$(cat logfifa_find.txt 2>/dev/null | head -3 | tr '\n' ' ')"
 echo "LOGS_DIR=$(cat logsdir.txt 2>/dev/null | tr '\n' ' ' | head -c 400)"
 echo "LAST_ENGINE=$(tail -1 engine.txt 2>/dev/null)"
 echo "SERVERHITS=$(wc -l < serverhits.txt 2>/dev/null)"
+if ! grep -q '[0-9]' pid.txt 2>/dev/null; then fail "app did not start (no pid)"; fi
+if [ ! -s alive.txt ]; then echo "NOTE: app was not alive at the end"; fi
+echo "SCREENSHOTS=$(ls s*.png 2>/dev/null | tr '\n' ' ')"
+echo "RESULT=$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
+exit "$FAIL"
