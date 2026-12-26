@@ -16,31 +16,56 @@ jobs:
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL || true
           df -h /
 
+      - name: Restore pack and apk cache
+        id: cache-pack
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            pack.tar
+            app.apk
+          key: fifa-pack-6847928320-552a0bca
+
       - name: Download 273 chunks (Google Drive)
+        if: steps.cache-pack.outputs.cache-hit != 'true'
         run: |
           set -e
           i=0
           for id in $(tr -d '"' < chunk_ids.txt); do
             f=$(printf "p_%03d" $i)
             echo "chunk $f id=$id"
-            curl -fsSL --retry 5 --retry-delay 3 -o "$f" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
+            curl -fsSL --retry 5 --retry-delay 5 -o "$f" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
             i=$((i+1))
           done
           echo "chunks: $i"
-          for f in p_*; do sz=$(stat -c%s "$f"); if [ "$sz" -lt 1000000 ]; then echo "CHUNK TOO SMALL: $f $sz bytes"; exit 1; fi; done
+          for f in p_*; do sz=$(stat -c%s "$f"); if [ "$sz" -lt 1000000 ]; then echo "CHUNK TOO SMALL: $f $sz bytes (Drive quota?)"; exit 1; fi; done
           cat $(ls p_* | sort) > pack.tar
-          ls -l pack.tar
+          rm -f p_*
+
+      - name: Download APK parts
+        if: steps.cache-pack.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          curl -fsSL --retry 5 --retry-delay 5 -o apk.part00 "https://drive.usercontent.google.com/download?id=1J3vVvBNcrbxoUGyUMNmSXz4fuKlY9VTS&export=download&confirm=t"
+          curl -fsSL --retry 5 --retry-delay 5 -o apk.part01 "https://drive.usercontent.google.com/download?id=1ijNd_0Vm4TEVepeHDgVIsTKRiLh6YKAH&export=download&confirm=t"
+          cat apk.part00 apk.part01 > app.apk
+          rm -f apk.part00 apk.part01
+
+      - name: Verify pack and apk
+        run: |
           SZ=$(stat -c%s pack.tar)
           echo "pack_size=$SZ"
           if [ "$SZ" -ne 6847928320 ]; then echo "PACK SIZE MISMATCH: $SZ != 6847928320"; exit 1; fi
-
-      - name: Download APK parts
-        run: |
-          curl -fsSL --retry 3 -o apk.part00 "https://drive.usercontent.google.com/download?id=1J3vVvBNcrbxoUGyUMNmSXz4fuKlY9VTS&export=download&confirm=t"
-          curl -fsSL --retry 3 -o apk.part01 "https://drive.usercontent.google.com/download?id=1ijNd_0Vm4TEVepeHDgVIsTKRiLh6YKAH&export=download&confirm=t"
-          cat apk.part00 apk.part01 > app.apk
-          md5sum app.apk
+          ls -l app.apk
           echo "552a0bca80e837aed00059e7153add42  app.apk" | md5sum -c -
+
+      - name: Save pack and apk cache
+        if: steps.cache-pack.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            pack.tar
+            app.apk
+          key: fifa-pack-6847928320-552a0bca
 
       - name: Enable KVM
         run: |
