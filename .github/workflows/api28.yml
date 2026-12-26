@@ -27,8 +27,12 @@ jobs:
             i=$((i+1))
           done
           echo "chunks: $i"
+          for f in p_*; do sz=$(stat -c%s "$f"); if [ "$sz" -lt 1000000 ]; then echo "CHUNK TOO SMALL: $f $sz bytes"; exit 1; fi; done
           cat $(ls p_* | sort) > pack.tar
           ls -l pack.tar
+          SZ=$(stat -c%s pack.tar)
+          echo "pack_size=$SZ"
+          if [ "$SZ" -ne 6847928320 ]; then echo "PACK SIZE MISMATCH: $SZ != 6847928320"; exit 1; fi
 
       - name: Download APK parts
         run: |
@@ -36,6 +40,7 @@ jobs:
           curl -fsSL --retry 3 -o apk.part01 "https://drive.usercontent.google.com/download?id=1ijNd_0Vm4TEVepeHDgVIsTKRiLh6YKAH&export=download&confirm=t"
           cat apk.part00 apk.part01 > app.apk
           md5sum app.apk
+          echo "552a0bca80e837aed00059e7153add42  app.apk" | md5sum -c -
 
       - name: Enable KVM
         run: |
