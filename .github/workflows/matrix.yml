@@ -1,0 +1,101 @@
+name: fifa16-matrix
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [25, 27, 28]
+    name: api${{ matrix.api }}-x86
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Download 273 chunks (Google Drive)
+        run: |
+          set -e
+          i=0
+          for id in $(tr -d '"' < chunk_ids.txt); do
+            f=$(printf "p_%03d" $i)
+            echo "chunk $f id=$id"
+            curl -fsSL --retry 5 --retry-delay 3 -o "$f" "https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t"
+            i=$((i+1))
+          done
+          echo "chunks: $i"
+          cat $(ls p_* | sort) > pack.tar
+          ls -l pack.tar
+
+      - name: Download APK parts
+        run: |
+          curl -fsSL --retry 3 -o apk.part00 "https://drive.usercontent.google.com/download?id=1J3vVvBNcrbxoUGyUMNmSXz4fuKlY9VTS&export=download&confirm=t"
+          curl -fsSL --retry 3 -o apk.part01 "https://drive.usercontent.google.com/download?id=1ijNd_0Vm4TEVepeHDgVIsTKRiLh6YKAH&export=download&confirm=t"
+          cat apk.part00 apk.part01 > app.apk
+          md5sum app.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator run (API ${{ matrix.api }} x86)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86
+          disable-animations: true
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -partition-size 12288
+          script: |
+            bash run_emulator.sh
+
+      - name: Screenshot preview (base64)
+        if: always()
+        run: |
+          for pair in "shot1.png:BEGINB64:ENDB64" "shot_early.png:BEGINB64E:ENDB64E"; do
+            f="${pair%%:*}"; rest="${pair#*:}"; b="${rest%%:*}"; e="${rest##*:}"
+            if [ -f "$f" ]; then
+              ls -l "$f"
+              if command -v convert >/dev/null; then convert "$f" -resize 640x -quality 45 "small_$f.jpg"; else cp "$f" "small_$f.jpg"; fi
+              echo "$b"
+              base64 -w0 "small_$f.jpg"
+              echo
+              echo "$e"
+            fi
+          done
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fifa-matrix-api${{ matrix.api }}
+          path: |
+            abilist.txt
+            abilist32.txt
+            sdk.txt
+            install.txt
+            logcat.txt
+            logcat_dump.txt
+            exit.txt
+            tomb_list.txt
+            tomb.txt
+            crashbuf.txt
+            hits.txt
+            engine.txt
+            crash.txt
+            files.txt
+            df_emu.txt
+            df_emuk.txt
+            obb_list.txt
+            shot1.png
+            shot_early.png
+          if-no-files-found: warn
