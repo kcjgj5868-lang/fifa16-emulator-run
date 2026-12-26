@@ -1,0 +1,143 @@
+#!/bin/bash
+# API 28 x86 full run: boot the game, tap through, collect every log.
+set -u
+
+echo "=== abilist ==="
+adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
+adb shell getprop ro.build.version.sdk | tr -d '\r' | tee sdk.txt || true
+adb shell wm size | tr -d '\r' | tee wmsize.txt || true
+if ! grep -q 'armeabi-v7a' abilist.txt; then
+  echo "=== SKIP: armeabi-v7a missing ==="
+  exit 0
+fi
+
+echo "=== root ==="
+adb root || true
+adb wait-for-device
+adb shell setenforce 0 || true
+echo "getenforce: $(adb shell getenforce | tr -d '\r') whoami: $(adb shell whoami | tr -d '\r')"
+adb shell df -h /data /sdcard | tee df_emu.txt
+
+echo "=== push obb ==="
+adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
+mkdir -p obb_only
+tar -xf pack.tar -C obb_only obb || tar -xf pack.tar -C obb_only || true
+adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
+rm -rf obb_only
+adb shell ls -l /sdcard/Android/obb/com.ea.gp.fifaworld | tee obb_list.txt || true
+
+echo "=== push data ==="
+FREE_KB=$(adb shell df -k /data | tr -d '\r' | tail -n 1 | awk '{print $4}')
+DATA_BYTES=$(tar -tvf pack.tar | awk '$6 ~ /^data\// {s+=$3} END {print s+0}')
+echo "free_kb_after_obb=$FREE_KB data_bytes=$DATA_BYTES"
+if [ "${FREE_KB:-0}" -gt $(( DATA_BYTES / 1024 + 102400 )) ]; then
+  echo '--- data fits ---'
+  mkdir -p data_only
+  tar -xf pack.tar -C data_only data || true
+  adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
+  rm -rf data_only
+else
+  echo '--- data does not fit: obb only ---'
+fi
+
+echo "=== ini ==="
+for p in /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/user/0/com.ea.gp.fifaworld/user.ini ; do
+  adb shell mkdir -p "$(dirname "$p")" || true
+  adb push user.ini "$p" || true
+done
+for f in platform.ini product.ini ; do adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true ; done
+adb shell chmod 644 /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini /data/user/0/com.ea.gp.fifaworld/files/user.ini /data/user/0/com.ea.gp.fifaworld/user.ini || true
+adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
+
+echo "=== install ==="
+adb install -r app.apk 2>&1 | tee install.txt
+if grep -q 'Success' install.txt; then echo "INSTALL=SUCCESS"; else echo "INSTALL=FAILED"; fi
+adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
+adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+
+echo "=== run with interaction ==="
+adb logcat -c || true
+timeout 200 adb logcat -v time > logcat.txt &
+LOGPID=$!
+adb shell am start -n com.ea.gp.fifaworld/.fifa || true
+sleep 3
+adb shell pidof com.ea.gp.fifaworld > pid.txt || true
+echo "pid: $(cat pid.txt)"
+
+W=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | cut -dx -f1)
+H=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | cut -dx -f2)
+echo "screen=${W}x${H}"
+
+sleep 22
+adb exec-out screencap -p > s1.png || true
+echo "s1 taken"
+# tap the start button (about 53% across, 63% down)
+X=$(( W * 534 / 1000 )); Y=$(( H * 628 / 1000 ))
+echo "tap1 at $X,$Y"
+adb shell input tap $X $Y || true
+sleep 12
+adb exec-out screencap -p > s2.png || true
+echo "s2 taken"
+# tap centre in case another screen appeared
+adb shell input tap $(( W / 2 )) $(( H / 2 )) || true
+sleep 12
+adb exec-out screencap -p > s3.png || true
+echo "s3 taken"
+sleep 25
+adb exec-out screencap -p > s4.png || true
+echo "s4 taken"
+adb shell pidof com.ea.gp.fifaworld > alive.txt || true
+echo "alive: $(cat alive.txt)"
+kill $LOGPID 2>/dev/null || true
+adb logcat -d -v time > logcat_dump.txt || true
+
+echo "=== exit-info ==="
+adb shell dumpsys activity exit-info com.ea.gp.fifaworld > exit.txt 2>&1 || true
+grep -E 'timestamp=|reason=|status=|description=' exit.txt | head -20 || true
+
+echo "=== logs dir ==="
+adb shell ls -lR /sdcard/Android/data/com.ea.gp.fifaworld/logs > logsdir.txt 2>&1 || true
+cat logsdir.txt || true
+for f in $(adb shell "find /sdcard/Android/data/com.ea.gp.fifaworld/logs -type f" 2>/dev/null | tr -d '\r'); do
+  echo "----- FILE $f -----"
+  adb shell "head -200 '$f'" 2>&1 | head -200
+done
+
+echo "=== log_fifa search ==="
+adb shell "find /sdcard /data/user/0/com.ea.gp.fifaworld -name 'log_fifa*' -type f" 2>/dev/null | tr -d '\r' | tee logfifa_find.txt || true
+for f in $(cat logfifa_find.txt); do
+  echo "----- LOGFIFA $f -----"
+  adb shell "head -200 '$f'" 2>&1 | head -200
+done
+
+echo "=== app data tree ==="
+adb shell ls -lR /sdcard/Android/data/com.ea.gp.fifaworld > files.txt || true
+head -60 files.txt || true
+
+echo "=== preview.log ==="
+adb shell 'cat /storage/emulated/0/Documents/FIFA16Preview/preview.log 2>/dev/null | head -100' > preview.txt || true
+cat preview.txt || true
+
+echo "=== server keys in logcat ==="
+grep -i -E 'over riding server list|SERVERS|Blaze|Redirector|192\.168\.1\.50|8080|NO_VICTORY|CONNECTION_TIMEOUT|FORCE-NON-SECURE' logcat.txt | head -40 > serverhits.txt || true
+cat serverhits.txt || true
+
+echo "=== hits ==="
+grep -i -E 'IniLoad|user\.ini|log_fifa|startupconsole|directip' logcat.txt logcat_dump.txt > hits.txt || true
+cat hits.txt || true
+
+echo "=== engine tail ==="
+grep -i -E 'wrap_printf|wrap_puts|FIFA14|Mounting|Fatal signal|signal 8' logcat.txt > engine.txt || true
+tail -50 engine.txt || true
+
+echo "=== SUMMARY ==="
+echo "SDK=$(cat sdk.txt 2>/dev/null)"
+echo "ABILIST=$(cat abilist.txt | head -1)"
+echo "INSTALL=$(grep -o 'Success' install.txt | head -1)"
+echo "PID=$(cat pid.txt 2>/dev/null)"
+echo "ALIVE=$(cat alive.txt 2>/dev/null)"
+echo "INI=$(grep -o 'user.ini nKeys\[[0-9]*\]' hits.txt | head -1)"
+echo "LOGFIFA=$(cat logfifa_find.txt 2>/dev/null | head -3 | tr '\n' ' ')"
+echo "LOGS_DIR=$(cat logsdir.txt 2>/dev/null | tr '\n' ' ' | head -c 400)"
+echo "LAST_ENGINE=$(tail -1 engine.txt 2>/dev/null)"
+echo "SERVERHITS=$(wc -l < serverhits.txt 2>/dev/null)"
