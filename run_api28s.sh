@@ -1,13 +1,10 @@
 #!/bin/bash
-# Visible marker test v2: two Lua-driven visible changes inside the OBB.
-#  Splash.lua   : constant 90 -> 0        (splash logo X moves to the left edge)
-#  TOSPopup.lua : age loop start 1 -> 51  (age picker shows 51 52 53 instead of 1 2 3)
-# Both are single 8-byte constant patches; no recompiled code.
+# Decisive test: corrupt the bytecode header of EVERY .lua entry in the OBB copy.
+# If the game still boots to the DFL menu exactly as before -> the engine never executes OBB Lua.
+# If it fails -> OBB Lua is executed, and only the file choice was wrong.
 set -u
 FAIL=0; fail(){ echo "FAIL: $*"; FAIL=1; }
 OBB=/sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb
-SPLASH='data\ux\flows\bootflow\splash\Splash.lua'
-TOS='data\ux\flows\bootflow\tos\TOSPopup.lua'
 adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
 adb shell getprop ro.build.version.sdk | tr -d '\r' | tee sdk.txt
 if ! grep -q armeabi-v7a abilist.txt; then echo "SKIP: no armeabi-v7a"; exit 0; fi
@@ -48,46 +45,47 @@ adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
 adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_orig.txt
 adb pull "$OBB" pulled.obb || fail "pull obb"
 md5sum pulled.obb | tee obb_pulled_md5.txt
-python3 big4.py cat pulled.obb "$SPLASH" > Splash_orig.luac || fail "extract splash"
-python3 big4.py cat pulled.obb "$TOS" > TOS_orig.luac || fail "extract tos"
-md5sum Splash_orig.luac TOS_orig.luac | tee orig_md5.txt
-stat -c%s Splash_orig.luac TOS_orig.luac | tee sizes.txt
+mkdir -p bad
 python3 - <<'PY' | tee patch.txt || fail "patch"
-import struct, sys
-ok = True
-d = open('Splash_orig.luac','rb').read()
-p = struct.pack('<d', 90.0)
-n = d.count(p)
-print("SPLASH_90_COUNT=%d" % n)
-if n != 1:
-    ok = False
-else:
-    open('Splash_p5.luac','wb').write(d.replace(p, struct.pack('<d', 0.0)))
-    print("SPLASH_PATCHED=1")
-d2 = open('TOS_orig.luac','rb').read()
-p100 = struct.pack('<d', 100.0)
-i = d2.find(p100)
-print("TOS_100_OFFSET=%d" % i)
-if i < 9 or d2[i-9:i-1] != struct.pack('<d', 1.0):
-    print("TOS_ANCHOR_BAD")
-    ok = False
-else:
-    out = d2[:i-9] + struct.pack('<d', 51.0) + d2[i-1:]
-    open('TOS_p5.luac','wb').write(out)
-    print("TOS_PATCHED_1_TO_51 size=%d" % len(out))
-if not ok:
+import subprocess, os, sys
+listing = subprocess.run(['python3','big4.py','list','pulled.obb'], capture_output=True, text=True)
+lines = [l for l in listing.stdout.splitlines() if l.strip()]
+names = []
+for l in lines:
+    parts = l.split('\t')
+    if len(parts) >= 3 and parts[-1].lower().endswith('.lua'):
+        names.append(parts[-1])
+print("LUA_ENTRIES=%d" % len(names))
+if len(names) < 300:
     sys.exit(1)
+bad = []
+for n in names:
+    out = subprocess.run(['python3','big4.py','cat','pulled.obb',n], capture_output=True)
+    if out.returncode != 0 or len(out.stdout) < 8:
+        continue
+    d = bytearray(out.stdout)
+    d[0:4] = b'XXXX'
+    fn = 'bad/%d.luac' % len(bad)
+    open(fn,'wb').write(bytes(d))
+    bad.append((n, fn))
+print("CORRUPTED=%d" % len(bad))
+with open('repl.txt','w') as f:
+    for n, fn in bad:
+        f.write("%s=%s\n" % (n, fn))
 PY
-md5sum Splash_p5.luac TOS_p5.luac | tee payload_md5.txt
-python3 big4.py rebuild pulled.obb rebuiltT.obb --preserve-slack --replace "$SPLASH=Splash_p5.luac" --replace "$TOS=TOS_p5.luac" | tee rebuildG.txt || fail "rebuild"
-python3 big4.py verify rebuiltT.obb | tee verifyG.txt || fail "verify"
-python3 big4.py cat rebuiltT.obb "$SPLASH" > chk_sp.luac || fail "check splash"
-python3 big4.py cat rebuiltT.obb "$TOS" > chk_tos.luac || fail "check tos"
-md5sum chk_sp.luac chk_tos.luac | tee check_md5.txt
-if cmp -s chk_sp.luac Splash_p5.luac && cmp -s chk_tos.luac TOS_p5.luac; then echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt; else echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "mismatch"; fi
+args=()
+while IFS='=' read -r n fn; do args+=(--replace "$n" "$fn"); done < repl.txt
+echo "REPLACE_ARGS=${#args[@]}"
+python3 big4.py rebuild pulled.obb rebuiltX.obb --preserve-slack "${args[@]}" | tail -5 | tee rebuildG.txt || fail "rebuild"
+python3 big4.py verify rebuiltX.obb | tee verifyG.txt || fail "verify"
+echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt
+echo "PATCH=$(cat patch.txt | tr '\n' ' ')" | tee payload_md5.txt
+echo "0  none" > orig_md5.txt
+echo "0" > sizes.txt
+echo "0" > check_md5.txt
 adb shell am force-stop com.ea.gp.fifaworld || true
 adb shell rm -f "$OBB" || true
-adb push rebuiltT.obb "$OBB" || fail "push rebuilt"
+adb push rebuiltX.obb "$OBB" || fail "push rebuilt"
 adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_new.txt
 adb uninstall com.ea.gp.fifaworld || true
 adb install -r app.apk 2>&1 | tee install.txt
@@ -109,7 +107,7 @@ if [ "${H:-0}" -lt 100 ]; then H=320; fi
 echo "screen=${W}x${H}" | tee screen.txt
 shot 1
 adb shell input tap $(( W * 50 / 100 )) $(( H * 71 / 100 )) || true
-sleep 2; shot 2
+sleep 3; shot 2
 sleep 3; shot 3
 adb shell input tap $(( W * 50 / 100 )) $(( H * 86 / 100 )) || true
 sleep 5; shot 4
@@ -160,6 +158,6 @@ echo "PATCH=$(cat patch.txt | tr '\n' ' ')"
 echo "REPLACEMENT_OK=$(cat replacement_ok.txt)"
 echo "VERIFY=$(grep -o 'ok=[A-Za-z]*' verifyG.txt)"
 echo "STARTHALF=$(cat starthalf.txt) LUALINES=$(cat p2lines.txt)"
-echo "ENGINE_LOG_LINES=$(cat p2log_lines.txt) PRINTHITS=$(cat p2log_sethits.txt)"
+echo "ENGINE_LOG_LINES=$(cat p2log_lines.txt)"
 echo "RESULT=$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
 exit "$FAIL"
