@@ -1,10 +1,13 @@
 #!/bin/bash
-# Visible marker test: the splash logo X published by Splash.lua is patched from 90 to 0.
-# If the splash logo appears at the left edge, the engine executed OUR Lua from the OBB.
+# Visible marker test v2: two Lua-driven visible changes inside the OBB.
+#  Splash.lua   : constant 90 -> 0        (splash logo X moves to the left edge)
+#  TOSPopup.lua : age loop start 1 -> 51  (age picker shows 51 52 53 instead of 1 2 3)
+# Both are single 8-byte constant patches; no recompiled code.
 set -u
 FAIL=0; fail(){ echo "FAIL: $*"; FAIL=1; }
 OBB=/sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb
 SPLASH='data\ux\flows\bootflow\splash\Splash.lua'
+TOS='data\ux\flows\bootflow\tos\TOSPopup.lua'
 adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
 adb shell getprop ro.build.version.sdk | tr -d '\r' | tee sdk.txt
 if ! grep -q armeabi-v7a abilist.txt; then echo "SKIP: no armeabi-v7a"; exit 0; fi
@@ -46,26 +49,42 @@ adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_orig.txt
 adb pull "$OBB" pulled.obb || fail "pull obb"
 md5sum pulled.obb | tee obb_pulled_md5.txt
 python3 big4.py cat pulled.obb "$SPLASH" > Splash_orig.luac || fail "extract splash"
-md5sum Splash_orig.luac | tee orig_md5.txt
-stat -c%s Splash_orig.luac | tee sizes.txt
+python3 big4.py cat pulled.obb "$TOS" > TOS_orig.luac || fail "extract tos"
+md5sum Splash_orig.luac TOS_orig.luac | tee orig_md5.txt
+stat -c%s Splash_orig.luac TOS_orig.luac | tee sizes.txt
 python3 - <<'PY' | tee patch.txt || fail "patch"
 import struct, sys
+ok = True
 d = open('Splash_orig.luac','rb').read()
-pat = struct.pack('<d', 90.0)
-n = d.count(pat)
+p = struct.pack('<d', 90.0)
+n = d.count(p)
 print("SPLASH_90_COUNT=%d" % n)
-if n < 1:
+if n != 1:
+    ok = False
+else:
+    open('Splash_p5.luac','wb').write(d.replace(p, struct.pack('<d', 0.0)))
+    print("SPLASH_PATCHED=1")
+d2 = open('TOS_orig.luac','rb').read()
+p100 = struct.pack('<d', 100.0)
+i = d2.find(p100)
+print("TOS_100_OFFSET=%d" % i)
+if i < 9 or d2[i-9:i-1] != struct.pack('<d', 1.0):
+    print("TOS_ANCHOR_BAD")
+    ok = False
+else:
+    out = d2[:i-9] + struct.pack('<d', 51.0) + d2[i-1:]
+    open('TOS_p5.luac','wb').write(out)
+    print("TOS_PATCHED_1_TO_51 size=%d" % len(out))
+if not ok:
     sys.exit(1)
-out = d.replace(pat, struct.pack('<d', 0.0))
-open('Splash_p5.luac','wb').write(out)
-print("PATCHED=%d SIZE=%d" % (n, len(out)))
 PY
-md5sum Splash_p5.luac | tee payload_md5.txt
-python3 big4.py rebuild pulled.obb rebuiltT.obb --preserve-slack --replace "$SPLASH=Splash_p5.luac" | tee rebuildG.txt || fail "rebuild"
+md5sum Splash_p5.luac TOS_p5.luac | tee payload_md5.txt
+python3 big4.py rebuild pulled.obb rebuiltT.obb --preserve-slack --replace "$SPLASH=Splash_p5.luac" --replace "$TOS=TOS_p5.luac" | tee rebuildG.txt || fail "rebuild"
 python3 big4.py verify rebuiltT.obb | tee verifyG.txt || fail "verify"
-python3 big4.py cat rebuiltT.obb "$SPLASH" > chk_sp.luac || fail "check"
-cmp -s chk_sp.luac Splash_p5.luac && echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt || { echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "mismatch"; }
-md5sum chk_sp.luac | tee check_md5.txt
+python3 big4.py cat rebuiltT.obb "$SPLASH" > chk_sp.luac || fail "check splash"
+python3 big4.py cat rebuiltT.obb "$TOS" > chk_tos.luac || fail "check tos"
+md5sum chk_sp.luac chk_tos.luac | tee check_md5.txt
+if cmp -s chk_sp.luac Splash_p5.luac && cmp -s chk_tos.luac TOS_p5.luac; then echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt; else echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "mismatch"; fi
 adb shell am force-stop com.ea.gp.fifaworld || true
 adb shell rm -f "$OBB" || true
 adb push rebuiltT.obb "$OBB" || fail "push rebuilt"
@@ -91,29 +110,26 @@ echo "screen=${W}x${H}" | tee screen.txt
 shot 1
 adb shell input tap $(( W * 50 / 100 )) $(( H * 71 / 100 )) || true
 sleep 2; shot 2
-sleep 2; shot 3
-sleep 3; shot 4
-sleep 3; shot 5
-sleep 4; shot 6
+sleep 3; shot 3
 adb shell input tap $(( W * 50 / 100 )) $(( H * 86 / 100 )) || true
-sleep 6; shot 7
+sleep 5; shot 4
 adb shell input swipe $(( W * 72 / 100 )) $(( H * 55 / 100 )) $(( W * 72 / 100 )) $(( H * 35 / 100 )) 400 || true
-sleep 2; shot 8
+sleep 2; shot 5
 adb shell input tap $(( W * 50 / 100 )) $(( H * 86 / 100 )) || true
-sleep 8; shot 9
+sleep 8; shot 6
 adb shell input tap $(( W * 50 / 100 )) $(( H * 50 / 100 )) || true
-sleep 8; shot 10
+sleep 8; shot 7
 adb shell input tap $(( W * 50 / 100 )) $(( H * 90 / 100 )) || true
-sleep 8; shot 11
+sleep 8; shot 8
 echo "pid: $(adb shell pidof com.ea.gp.fifaworld | tr -d '\r')" | tee pid.txt
 kill $LOGPID 2>/dev/null || true
 adb logcat -d -v time > logcat_dump.txt || true
-cp t1.png s1.png 2>/dev/null || true
-cp t2.png s2.png 2>/dev/null || true
-cp t3.png s3.png 2>/dev/null || true
-cp t11.png s4.png 2>/dev/null || true
+cp t2.png s1.png 2>/dev/null || true
+cp t4.png s2.png 2>/dev/null || true
+cp t7.png s3.png 2>/dev/null || true
+cp t8.png s4.png 2>/dev/null || true
 echo "=== shots in log ==="
-for i in 1 2 3 4 5 6 7 8 9 10 11; do
+for i in 1 2 3 4 5 6 7 8; do
   [ -f "t$i.png" ] || continue
   if command -v convert >/dev/null; then convert "t$i.png" -resize 480x -quality 35 "t$i.jpg"; else cp "t$i.png" "t$i.jpg"; fi
   echo "B64T$i"
