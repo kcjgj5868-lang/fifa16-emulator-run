@@ -62,13 +62,31 @@ def cmd_verify(a):
     print('files=%d bad=%d last_end=%d size=%d ok=%s'
           % (p['nfiles'], bad, prev_end, p['size'], bad == 0 and prev_end == p['size']))
 
-def _rebuild(src, dst, align=64, reverse=False, preserve_slack=False):
+def cmd_cat(archive, name):
+    p = parse(archive)
+    key = name.encode('latin1')
+    for off, ln, nm in p['recs']:
+        if nm == key:
+            with open(archive, 'rb') as f:
+                f.seek(off)
+                sys.stdout.buffer.write(f.read(ln))
+            return 0
+    raise SystemExit('not found: %s' % name)
+
+def _rebuild(src, dst, align=64, reverse=False, preserve_slack=False, replace=None):
     p = parse(src)
+    repl = {}
+    if replace:
+        for spec in replace:
+            nm, path = spec.split('=', 1)
+            repl[nm.encode('latin1')] = open(path, 'rb').read()
     order = list(reversed(p['recs'])) if reverse else list(p['recs'])
     tbl_len = sum(8 + len(n) + 1 for _, _, n in order)
     cur = ((16 + tbl_len + align - 1) // align) * align
     layout = []
     for src_off, ln, name in order:
+        if name in repl:
+            ln = len(repl[name])
         layout.append((cur, src_off, ln, name))
         cur = ((cur + ln + align - 1) // align) * align
     tbl = bytearray()
@@ -88,8 +106,11 @@ def _rebuild(src, dst, align=64, reverse=False, preserve_slack=False):
             g.write(b'\x00' * gap)
         pos = first
         for i, (dst_off, src_off, ln, name) in enumerate(layout):
-            f.seek(src_off)
-            g.write(f.read(ln))
+            if name in repl:
+                g.write(repl[name])
+            else:
+                f.seek(src_off)
+                g.write(f.read(ln))
             pos += ln
             if i != len(layout) - 1:
                 nxt = layout[i + 1][0]
@@ -155,12 +176,15 @@ if __name__ == '__main__':
             i = args.index(name)
             return int(args[i + 1]) if name == '--align' else True
         return default
+    if cmd == 'cat':
+        sys.exit(cmd_cat(pos[0], pos[1]))
     if cmd == 'list':
         cmd_list(pos[0])
     elif cmd == 'verify':
         cmd_verify(pos[0])
     elif cmd == 'rebuild':
-        _rebuild(pos[0], pos[1], align=opt('--align', 64), reverse='--reverse' in flags, preserve_slack='--preserve-slack' in flags)
+        reps = [args[i + 1] for i, a in enumerate(args) if a == '--replace']
+        _rebuild(pos[0], pos[1], align=opt('--align', 64), reverse='--reverse' in flags, preserve_slack='--preserve-slack' in flags, replace=reps)
     elif cmd == 'compare':
         sys.exit(cmd_compare(pos[0], pos[1]))
     else:
