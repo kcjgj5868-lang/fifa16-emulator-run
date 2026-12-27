@@ -74,10 +74,13 @@ with open('repl.txt','w') as f:
         f.write("%s=%s\n" % (n, fn))
 PY
 args=()
-while IFS='=' read -r n fn; do args+=(--replace "$n" "$fn"); done < repl.txt
+while IFS='=' read -r n fn || [ -n "$n" ]; do [ -z "$n" ] && continue; [ -z "$fn" ] && continue; args+=(--replace "$n" "$fn"); done < repl.txt
+sed -i '/^$/d' repl.txt
 echo "REPLACE_ARGS=${#args[@]}"
 python3 big4.py rebuild pulled.obb rebuiltX.obb --preserve-slack "${args[@]}" | tail -5 | tee rebuildG.txt || fail "rebuild"
 python3 big4.py verify rebuiltX.obb | tee verifyG.txt || fail "verify"
+[ -f rebuiltX.obb ] || fail "rebuiltX.obb missing"
+stat -c%s rebuiltX.obb | tee sizes.txt
 echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt
 echo "PATCH=$(cat patch.txt | tr '\n' ' ')" | tee payload_md5.txt
 echo "0  none" > orig_md5.txt
