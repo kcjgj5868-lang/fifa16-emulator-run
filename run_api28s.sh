@@ -87,24 +87,28 @@ LOGPID=$!
 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 sleep 28
 shot 1
-sleep 8
-shot 2
 adb shell input tap $(( W * 50 / 100 )) $(( H * 71 / 100 )) || true
-sleep 4; shot 3
-sleep 8; shot 4
-sleep 12; shot 5
+sleep 2; shot 2
+sleep 3; shot 3
 adb shell input tap $(( W * 50 / 100 )) $(( H * 86 / 100 )) || true
-sleep 10; shot 6
-sleep 12; shot 7
+sleep 5; shot 4
+adb shell input swipe $(( W * 72 / 100 )) $(( H * 55 / 100 )) $(( W * 72 / 100 )) $(( H * 35 / 100 )) 400 || true
+sleep 2; shot 5
+adb shell input tap $(( W * 50 / 100 )) $(( H * 86 / 100 )) || true
+sleep 8; shot 6
+adb shell input tap $(( W * 50 / 100 )) $(( H * 50 / 100 )) || true
+sleep 8; shot 7
+adb shell input tap $(( W * 50 / 100 )) $(( H * 90 / 100 )) || true
+sleep 8; shot 8
 echo "pid: $(adb shell pidof com.ea.gp.fifaworld | tr -d '\r')" | tee pid.txt
 kill $LOGPID 2>/dev/null || true
 adb logcat -d -v time > logcat_dump.txt || true
-cp t1.png s1.png 2>/dev/null || true
-cp t3.png s2.png 2>/dev/null || true
-cp t5.png s3.png 2>/dev/null || true
-cp t7.png s4.png 2>/dev/null || true
+cp t2.png s1.png 2>/dev/null || true
+cp t4.png s2.png 2>/dev/null || true
+cp t7.png s3.png 2>/dev/null || true
+cp t8.png s4.png 2>/dev/null || true
 echo "=== shots in log ==="
-for i in 1 2 3 4 5 6 7; do
+for i in 1 2 3 4 5 6 7 8; do
   [ -f "t$i.png" ] || continue
   echo "B64T$i"
   base64 -w0 "t$i.png"
