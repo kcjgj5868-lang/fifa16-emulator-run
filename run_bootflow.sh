@@ -10,28 +10,28 @@ OBB=/sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb
 BOOTFLOW='data\ux\flows\bootflow\BootFlow.lua'
 
 echo "=== abilist ==="
-adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
-adb shell getprop ro.build.version.sdk | tr -d '\r' | tee sdk.txt || true
+timeout 120 adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
+timeout 120 adb shell getprop ro.build.version.sdk | tr -d '\r' | tee sdk.txt || true
 if ! grep -q 'armeabi-v7a' abilist.txt; then echo "=== SKIP: armeabi-v7a missing ==="; exit 0; fi
 
 echo "=== root ==="
-adb root || true
-adb wait-for-device
-adb shell setenforce 0 || true
-adb logcat -G 16M || true
-adb logcat -c || true
+timeout 120 adb root || true
+timeout 120 adb wait-for-device
+timeout 120 adb shell setenforce 0 || true
+timeout 120 adb logcat -G 16M || true
+timeout 120 adb logcat -c || true
 
 echo "=== push obb ==="
-adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
+timeout 120 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 mkdir -p obb_only
 tar -xf pack.tar -C obb_only obb || true
-adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
+timeout 300 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
 rm -rf obb_only
 
 echo "=== push data ==="
 mkdir -p data_only
 tar -xf pack.tar -C data_only data || true
-adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
+timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
 rm -rf data_only
 
 echo "=== ini ==="
@@ -60,15 +60,15 @@ AWAY_TEAM=243
 USER_SIDE=0
 INI
 for p in /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini ; do
-  adb shell mkdir -p "$(dirname "$p")" || true
-  adb push user_playnow.ini "$p" || true
+  timeout 120 adb shell mkdir -p "$(dirname "$p")" || true
+  timeout 300 adb push user_playnow.ini "$p" || true
 done
-for f in platform.ini product.ini ; do adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true ; done
-adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
+for f in platform.ini product.ini ; do timeout 300 adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true ; done
+timeout 120 adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
 
 echo "=== shipped obb on device ==="
-adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_orig.txt
-adb pull "$OBB" pulled.obb || fail "pull failed"
+timeout 120 adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_orig.txt
+timeout 300 adb pull "$OBB" pulled.obb || fail "pull failed"
 md5sum pulled.obb | tee obb_pulled_md5.txt
 
 echo "=== payload ==="
@@ -132,45 +132,42 @@ grep -q 'TREE_RESULT=PASS' tree_compare.txt || fail "tree compare failed"
 grep -q 'TREE_SAME_ORDER_AND_NAMES=True' tree_compare.txt || fail "entry order/names differ"
 
 echo "=== swap in the rebuilt archive ==="
-adb shell am force-stop com.ea.gp.fifaworld || true
-adb shell rm -f "$OBB" || true
-adb push rebuiltB.obb "$OBB" || fail "push failed"
-adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_new.txt
+timeout 120 adb shell am force-stop com.ea.gp.fifaworld || true
+timeout 120 adb shell rm -f "$OBB" || true
+timeout 300 adb push rebuiltB.obb "$OBB" || fail "push failed"
+timeout 120 adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_new.txt
 
 echo "=== install (fresh) ==="
-adb uninstall com.ea.gp.fifaworld || true
-adb install -r app.apk 2>&1 | tee install.txt
+timeout 120 adb uninstall com.ea.gp.fifaworld || true
+timeout 300 adb install -r app.apk 2>&1 | tee install.txt
 if grep -q 'Success' install.txt; then echo "INSTALL=SUCCESS"; else echo "INSTALL=FAILED"; fail "install failed"; fi
-adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
-adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
+timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
 
 W=640; H=320
 shot=0
-shot_take() { shot=$((shot+1)); adb exec-out screencap -p > "s${shot}.png" || true; echo "s${shot} ($1)"; }
+shot_take() { shot=$((shot+1)); timeout 120 adb exec-out screencap -p > "s${shot}.png" || true; echo "s${shot} ($1)"; }
 
-echo "=== boot ==="
-adb logcat -c || true
-timeout 420 adb logcat -v time 2>&1 | grep -v 'eglCodecCommon' > logcat_live.txt &
-LOGPID=$!
-adb shell am start -n com.ea.gp.fifaworld/.fifa || true
+echo "=== boot ==="; echo "HB_START=$(date -u +%H:%M:%S)"
+timeout 120 adb logcat -c || true
+timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 sleep 40
-adb exec-out screencap > probe.raw || true
+timeout 120 adb exec-out screencap > probe.raw || true
 WW=$(python3 -c "import struct;d=open('probe.raw','rb').read(16);print(struct.unpack('<I',d[0:4])[0])" 2>/dev/null || echo 0)
 HH=$(python3 -c "import struct;d=open('probe.raw','rb').read(16);print(struct.unpack('<I',d[4:8])[0])" 2>/dev/null || echo 0)
 if [ "${WW:-0}" -ge 100 ] && [ "${HH:-0}" -ge 100 ]; then W=$WW; H=$HH; fi
 echo "screen=${W}x${H}" | tee screen.txt
-shot_take "t40"
+echo "HB_T40=$(date -u +%H:%M:%S)"; shot_take "t40"
 sleep 30
-shot_take "t70"
+echo "HB_T70=$(date -u +%H:%M:%S)"; shot_take "t70"
 sleep 30
-shot_take "t100"
-adb shell input tap $(( W * 50 / 100 )) $(( H * 50 / 100 )) || true
+echo "HB_T100=$(date -u +%H:%M:%S)"; shot_take "t100"
+timeout 120 adb shell input tap $(( W * 50 / 100 )) $(( H * 50 / 100 )) || true
 sleep 15
-shot_take "t115"
-echo "pid: $(adb shell pidof com.ea.gp.fifaworld | tr -d '\r')" | tee pid.txt
+echo "HB_T115=$(date -u +%H:%M:%S)"; shot_take "t115"
+echo "pid: $(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')" | tee pid.txt
 
-kill $LOGPID 2>/dev/null || true
-adb logcat -d -v time > logcat_dump.txt || true
+timeout 180 adb logcat -d -v time > logcat_dump.txt || true
 
 echo "=== markers ==="
 grep -o 'user.ini nKeys\[[0-9]*\]' logcat_dump.txt | head -1 | tee ini.txt || true
