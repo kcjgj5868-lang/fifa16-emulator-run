@@ -1,0 +1,193 @@
+#!/bin/bash
+# bootflow: one file, one path, one replacement.
+# Replaces ONLY data\ux\flows\bootflow\BootFlow.lua inside the shipped OBB, proves the
+# archive tree is identical to the original except that single entry, then boots the game.
+# BootFlow_p5 calls SetControllerSide(1,1) inside finalize() and then freezes.
+set -u
+FAIL=0
+fail() { echo "FAIL: $*"; FAIL=1; }
+OBB=/sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb
+BOOTFLOW='data\ux\flows\bootflow\BootFlow.lua'
+
+echo "=== abilist ==="
+adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
+adb shell getprop ro.build.version.sdk | tr -d '\r' | tee sdk.txt || true
+if ! grep -q 'armeabi-v7a' abilist.txt; then echo "=== SKIP: armeabi-v7a missing ==="; exit 0; fi
+
+echo "=== root ==="
+adb root || true
+adb wait-for-device
+adb shell setenforce 0 || true
+adb logcat -G 16M || true
+adb logcat -c || true
+
+echo "=== push obb ==="
+adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
+mkdir -p obb_only
+tar -xf pack.tar -C obb_only obb || true
+adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
+rm -rf obb_only
+
+echo "=== push data ==="
+mkdir -p data_only
+tar -xf pack.tar -C data_only data || true
+adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
+rm -rf data_only
+
+echo "=== ini ==="
+cat > user_playnow.ini <<'INI'
+SKIP_FE=1
+
+[ONLINE]
+SERVERS=10.0.2.2
+SERVERPORT=25200
+FORCE-NON-SECURE=1
+NO_VICTORY_SERVER_NEEDED=1
+CONNECTION_TIMEOUT=5
+
+[LOGGING]
+FILENAME=fifa
+FLUSH_FILE=1
+FILEONLY_CHANNELS=""
+ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gameplay|DirtySock|EAStore|FE|File"
+
+[SKIP_FE_PLAYNOW]
+ENABLED=1
+SKIP_NIS=1
+SKIP_MAINMENU=1
+HOME_TEAM=241
+AWAY_TEAM=243
+USER_SIDE=0
+INI
+for p in /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini ; do
+  adb shell mkdir -p "$(dirname "$p")" || true
+  adb push user_playnow.ini "$p" || true
+done
+for f in platform.ini product.ini ; do adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true ; done
+adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
+
+echo "=== shipped obb on device ==="
+adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_orig.txt
+adb pull "$OBB" pulled.obb || fail "pull failed"
+md5sum pulled.obb | tee obb_pulled_md5.txt
+
+echo "=== payload ==="
+base64 -d BootFlow_p5.luac.b64 > BootFlow_p5.luac || fail "decode failed"
+md5sum BootFlow_p5.luac | tee payload_md5.txt
+stat -c%s BootFlow_p5.luac | tee payload_size.txt
+python3 big4.py cat pulled.obb "$BOOTFLOW" > BootFlow_orig.luac || fail "extract orig failed"
+stat -c%s BootFlow_orig.luac | tee orig_size.txt
+cmp -s BootFlow_orig.luac BootFlow_p5.luac && echo "SAME_AS_ORIG=YES" || echo "SAME_AS_ORIG=NO"
+
+echo "=== tree check helper ==="
+cat > tree_check.py <<'PY'
+import sys, importlib.util
+spec = importlib.util.spec_from_file_location("big4", "big4.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+orig, new = sys.argv[1], sys.argv[2]
+key = b'data\\ux\\flows\\bootflow\\BootFlow.lua'
+a = m.parse(orig)
+na = [n for _, _, n in a['recs']]
+print("TREE_ORIG_ENTRIES=%d" % len(na))
+print("TREE_ORIG_DUP_PATHS=%d" % (len(na) - len(set(na))))
+print("TREE_BOOTFLOW_ENTRIES=%d" % na.count(key))
+if new == '-':
+    sys.exit(0)
+b = m.parse(new)
+nb = [n for _, _, n in b['recs']]
+print("TREE_NEW_ENTRIES=%d" % len(nb))
+print("TREE_NEW_DUP_PATHS=%d" % (len(nb) - len(set(nb))))
+print("TREE_SAME_ORDER_AND_NAMES=%s" % (na == nb))
+print("TREE_EXTRA_PATHS=%d" % len(set(nb) - set(na)))
+print("TREE_MISSING_PATHS=%d" % len(set(na) - set(nb)))
+ma = {n: (o, l) for o, l, n in a['recs']}
+mb = {n: (o, l) for o, l, n in b['recs']}
+diffs = []
+with open(orig, 'rb') as fa, open(new, 'rb') as fb:
+    for n in na:
+        oa, la = ma[n]; ob, lb = mb[n]
+        if la != lb:
+            diffs.append((n.decode('latin1'), la, lb)); continue
+        fa.seek(oa); fb.seek(ob)
+        if fa.read(la) != fb.read(lb):
+            diffs.append((n.decode('latin1'), la, lb))
+print("TREE_DIFF_COUNT=%d" % len(diffs))
+for d in diffs[:5]:
+    print("TREE_DIFF %s %d -> %d" % d)
+ok = (na == nb and len(diffs) == 1 and diffs[0][0] == 'data\\ux\\flows\\bootflow\\BootFlow.lua')
+print("TREE_RESULT=%s" % ("PASS" if ok else "FAIL"))
+PY
+python3 tree_check.py pulled.obb - | tee tree_orig.txt
+BF_N=$(grep -o 'TREE_BOOTFLOW_ENTRIES=[0-9]*' tree_orig.txt | cut -d= -f2)
+if [ "${BF_N:-0}" != "1" ]; then fail "BootFlow.lua appears ${BF_N:-0} times in the archive, expected exactly 1"; fi
+
+echo "=== rebuild: BootFlow only ==="
+python3 big4.py rebuild pulled.obb rebuiltB.obb --preserve-slack --replace "$BOOTFLOW=BootFlow_p5.luac" | tee rebuildB.txt || fail "rebuild failed"
+python3 big4.py verify rebuiltB.obb | tee verifyB.txt || fail "verify failed"
+python3 big4.py cat rebuiltB.obb "$BOOTFLOW" > chk_bf.luac || fail "check BootFlow failed"
+cmp -s chk_bf.luac BootFlow_p5.luac && echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt || { echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "replacement mismatch"; }
+echo "=== tree compare: original vs rebuilt ==="
+python3 tree_check.py pulled.obb rebuiltB.obb | tee tree_compare.txt
+grep -q 'TREE_RESULT=PASS' tree_compare.txt || fail "tree compare failed"
+grep -q 'TREE_SAME_ORDER_AND_NAMES=True' tree_compare.txt || fail "entry order/names differ"
+
+echo "=== swap in the rebuilt archive ==="
+adb shell am force-stop com.ea.gp.fifaworld || true
+adb shell rm -f "$OBB" || true
+adb push rebuiltB.obb "$OBB" || fail "push failed"
+adb shell "md5sum $OBB; stat -c%s $OBB" | tr -d '\r' | tee obb_device_new.txt
+
+echo "=== install (fresh) ==="
+adb uninstall com.ea.gp.fifaworld || true
+adb install -r app.apk 2>&1 | tee install.txt
+if grep -q 'Success' install.txt; then echo "INSTALL=SUCCESS"; else echo "INSTALL=FAILED"; fail "install failed"; fi
+adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
+adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+
+W=640; H=320
+shot=0
+shot_take() { shot=$((shot+1)); adb exec-out screencap -p > "s${shot}.png" || true; echo "s${shot} ($1)"; }
+
+echo "=== boot ==="
+adb logcat -c || true
+timeout 420 adb logcat -v time 2>&1 | grep -v 'eglCodecCommon' > logcat_live.txt &
+LOGPID=$!
+adb shell am start -n com.ea.gp.fifaworld/.fifa || true
+sleep 40
+adb exec-out screencap > probe.raw || true
+WW=$(python3 -c "import struct;d=open('probe.raw','rb').read(16);print(struct.unpack('<I',d[0:4])[0])" 2>/dev/null || echo 0)
+HH=$(python3 -c "import struct;d=open('probe.raw','rb').read(16);print(struct.unpack('<I',d[4:8])[0])" 2>/dev/null || echo 0)
+if [ "${WW:-0}" -ge 100 ] && [ "${HH:-0}" -ge 100 ]; then W=$WW; H=$HH; fi
+echo "screen=${W}x${H}" | tee screen.txt
+shot_take "t40"
+sleep 30
+shot_take "t70"
+sleep 30
+shot_take "t100"
+adb shell input tap $(( W * 50 / 100 )) $(( H * 50 / 100 )) || true
+sleep 15
+shot_take "t115"
+echo "pid: $(adb shell pidof com.ea.gp.fifaworld | tr -d '\r')" | tee pid.txt
+
+kill $LOGPID 2>/dev/null || true
+adb logcat -d -v time > logcat_dump.txt || true
+
+echo "=== markers ==="
+grep -o 'user.ini nKeys\[[0-9]*\]' logcat_dump.txt | head -1 | tee ini.txt || true
+echo "STARTHALF=$(grep -c 'StartHalf' logcat_dump.txt)" | tee starthalf.txt
+echo "BOOTFLOW_LOGGED=$(grep -c -a 'BootFlow' logcat_dump.txt)" | tee bootflow_logged.txt
+echo "=== lua errors ==="
+grep -a -i -E 'Lua error|bad header|unexpected symbol|attempt to (index|call)' logcat_dump.txt | head -10 | tee lua_errors.txt || true
+echo "=== crash scan ==="
+grep -a -i -E 'FATAL|beginning of crash|has died|Force finishing|AndroidRuntime|signal 11|SIGSEGV|ANR in' logcat_dump.txt | head -10 | tee crash.txt || true
+
+echo "=== SUMMARY ==="
+echo "OBB_ORIG=$(awk '{print $1}' obb_device_orig.txt)"
+echo "OBB_NEW=$(awk '{print $1}' obb_device_new.txt)"
+echo "PAYLOAD=$(cat payload_md5.txt) size=$(cat payload_size.txt) orig_size=$(cat orig_size.txt)"
+echo "REPLACEMENT_OK=$(cat replacement_ok.txt)"
+echo "TREE=$(grep -E 'TREE_ORIG_ENTRIES|TREE_NEW_ENTRIES|TREE_SAME_ORDER_AND_NAMES|TREE_EXTRA_PATHS|TREE_MISSING_PATHS|TREE_DIFF_COUNT|TREE_BOOTFLOW_ENTRIES|TREE_RESULT' tree_compare.txt | tr '\n' ' ')"
+echo "VERIFY=$(grep -o 'ok=[A-Za-z]*' verifyB.txt)"
+echo "STARTHALF=$(cat starthalf.txt) BOOTFLOW_LOGGED=$(cat bootflow_logged.txt)"
+echo "RESULT=$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
+exit "$FAIL"
