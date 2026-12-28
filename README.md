@@ -6,7 +6,7 @@ One workflow, one script, one replaced file.
 | --- | --- |
 | `.github/workflows/bootflow.yml` | the only workflow; run it manually from the Actions tab |
 | `run_bootflow.sh` | replaces exactly one entry in the shipped OBB and boots the game |
-| `BootFlow_p5.luac.b64` | the replacement payload: `data\ux\flows\bootflow\BootFlow.lua`, compiled Lua 5.1 with a 32-bit size_t header |
+| `BootFlow_p6.luac.b64` | the replacement payload: `data\ux\flows\bootflow\BootFlow.lua`, compiled Lua 5.1 with a 32-bit size_t header |
 | `big4.py` | EA BIG4 archive reader/rebuilder (`list`, `verify`, `cat`, `rebuild`, `compare`) |
 | `chunk_ids.txt` | Google Drive chunk ids for `pack.tar` (the OBB + data tree) |
 | `platform.ini`, `product.ini` | ini files pushed to the device data directory |
