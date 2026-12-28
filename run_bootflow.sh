@@ -2,7 +2,7 @@
 # bootflow: one file, one path, one replacement.
 # Replaces ONLY data\ux\flows\bootflow\BootFlow.lua inside the shipped OBB, proves the
 # archive tree is identical to the original except that single entry, then boots the game.
-# BootFlow_p5 calls SetControllerSide(1,1) inside finalize() and then freezes.
+# BootFlow_p6 calls SetControllerSide(1,1) inside finalize() and then boots on normally.
 set -u
 FAIL=0
 fail() { echo "FAIL: $*"; FAIL=1; }
@@ -72,12 +72,12 @@ adb pull "$OBB" pulled.obb || fail "pull failed"
 md5sum pulled.obb | tee obb_pulled_md5.txt
 
 echo "=== payload ==="
-base64 -d BootFlow_p5.luac.b64 > BootFlow_p5.luac || fail "decode failed"
-md5sum BootFlow_p5.luac | tee payload_md5.txt
-stat -c%s BootFlow_p5.luac | tee payload_size.txt
+base64 -d BootFlow_p6.luac.b64 > BootFlow_p6.luac || fail "decode failed"
+md5sum BootFlow_p6.luac | tee payload_md5.txt
+stat -c%s BootFlow_p6.luac | tee payload_size.txt
 python3 big4.py cat pulled.obb "$BOOTFLOW" > BootFlow_orig.luac || fail "extract orig failed"
 stat -c%s BootFlow_orig.luac | tee orig_size.txt
-cmp -s BootFlow_orig.luac BootFlow_p5.luac && echo "SAME_AS_ORIG=YES" || echo "SAME_AS_ORIG=NO"
+cmp -s BootFlow_orig.luac BootFlow_p6.luac && echo "SAME_AS_ORIG=YES" || echo "SAME_AS_ORIG=NO"
 
 echo "=== tree check helper ==="
 cat > tree_check.py <<'PY'
@@ -122,10 +122,10 @@ BF_N=$(grep -o 'TREE_BOOTFLOW_ENTRIES=[0-9]*' tree_orig.txt | cut -d= -f2)
 if [ "${BF_N:-0}" != "1" ]; then fail "BootFlow.lua appears ${BF_N:-0} times in the archive, expected exactly 1"; fi
 
 echo "=== rebuild: BootFlow only ==="
-python3 big4.py rebuild pulled.obb rebuiltB.obb --preserve-slack --replace "$BOOTFLOW=BootFlow_p5.luac" | tee rebuildB.txt || fail "rebuild failed"
+python3 big4.py rebuild pulled.obb rebuiltB.obb --preserve-slack --replace "$BOOTFLOW=BootFlow_p6.luac" | tee rebuildB.txt || fail "rebuild failed"
 python3 big4.py verify rebuiltB.obb | tee verifyB.txt || fail "verify failed"
 python3 big4.py cat rebuiltB.obb "$BOOTFLOW" > chk_bf.luac || fail "check BootFlow failed"
-cmp -s chk_bf.luac BootFlow_p5.luac && echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt || { echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "replacement mismatch"; }
+cmp -s chk_bf.luac BootFlow_p6.luac && echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt || { echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "replacement mismatch"; }
 echo "=== tree compare: original vs rebuilt ==="
 python3 tree_check.py pulled.obb rebuiltB.obb | tee tree_compare.txt
 grep -q 'TREE_RESULT=PASS' tree_compare.txt || fail "tree compare failed"
