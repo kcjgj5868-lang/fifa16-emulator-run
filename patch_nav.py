@@ -59,7 +59,8 @@ def pg(d):
             return d.replace(old, new, 1)
     print('PG pattern not found'); return None
 
-ok1 = edit(MM, mm)
-ok2 = edit(PG, pg)
+mode=os.environ.get('NAVMODE','both')  # both|mm|pg
+ok1 = edit(MM, mm) if mode in ('both','mm') else False
+ok2 = edit(PG, pg) if mode in ('both','pg') else False
 f.close()
 print('DONE ok1=%s ok2=%s' % (ok1, ok2))

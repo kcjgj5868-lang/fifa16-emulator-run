@@ -1,5 +1,6 @@
 #!/bin/bash
 set -u
+export NAVMODE=pg
 NOTE=/tmp/notes.txt
 : > $NOTE
 note(){ echo "$1" >> $NOTE; }
@@ -16,7 +17,7 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 OBBF=$(ls obb_only/obb/*.obb | head -1)
 echo "OBBF=$OBBF"
-python3 patch_nav.py "$OBBF" 2>&1 | tee navpatch.txt
+NAVMODE=${NAVMODE:-both} python3 patch_nav.py "$OBBF" 2>&1 | tee navpatch.txt
 grep -q 'DONE ok1=True ok2=True' navpatch.txt && note "NAVPATCH=OK" || note "NAVPATCH=FAIL"
 timeout 400 adb push "$OBBF" /sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb || true
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
@@ -115,38 +116,47 @@ PY
 LPID=$!
 sleep 2
 echo "=== launch ==="
-timeout 120 adb shell wm size reset || true
-timeout 120 adb shell wm density reset || true
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
-sleep 40
-timeout 180 adb exec-out screencap -p > shot_a.png || true
-ls -l shot_a.png
-sleep 50
-timeout 180 adb exec-out screencap -p > shot.png || true
-ls -l shot.png
-timeout 120 adb logcat -d 2>/dev/null | grep -aiE "starthalf|direct.?ip|match|connect" | tail -6 > logcat_grep.txt || true
+sleep 30
+PID30=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
+note "PID30=$PID30"
+timeout 180 adb exec-out screencap > shot.raw || true
+ls -l shot.raw
+timeout 120 adb logcat -d 2>/dev/null | grep -aiE "fatal|exception|nav|assert|abort|SIGSEGV" | tail -6 > logcat_grep.txt || true
+sleep 60
 PID=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
-note "PID=$PID"
+note "PID90=$PID"
+timeout 120 adb logcat -d 2>/dev/null | grep -aiE "fatal|exception|nav|assert|abort|SIGSEGV" | tail -10 > logcat2.txt || true
 cat listener.log >> $NOTE
+cat logcat2.txt >> $NOTE
 echo "--- listener (waiting for timeout) ---"; wait $LPID 2>/dev/null || true; cat listener.log
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
-import base64,os,subprocess
+import base64,os,struct,zlib
 lst=open('listener.log').read().strip().split('\n') if os.path.exists('listener.log') else ['NO_LOG']
 notes=[l for l in open('/tmp/notes.txt').read().strip().split('\n') if l]
-grep=open('logcat_grep.txt').read().strip().replace('|','/')[:160] if os.path.exists('logcat_grep.txt') else ''
-summ=' | '.join(lst+notes+['LC='+grep])
+g=open('logcat_grep.txt').read().strip().replace('|','/')[:300] if os.path.exists('logcat_grep.txt') else ''
+summ=' | '.join(lst+notes+['LC='+g])
 print('::notice title=SUMMARY::%s' % summ[:900])
-subprocess.run('pip install --quiet pillow 2>/dev/null', shell=True)
 try:
-    from PIL import Image
-    im=Image.open('shot.png').convert('RGB')
-    w,h=im.size; nh=max(1,int(h*240.0/w))
-    im=im.resize((240,nh))
-    im.save('shot.jpg',quality=50)
-    b=base64.b64encode(open('shot.jpg','rb').read()).decode()
-    print('JPEG_B64_LEN=%d' % len(b))
+    d=open('shot.raw','rb').read()
+    w,h,f=struct.unpack('<3I',d[:12]); pix=d[12:]
+    TW=160; sc=max(1,w//TW)
+    rows=[]
+    for y in range(0,h,sc):
+        base=y*w
+        row=bytearray()
+        for x in range(0,w,sc):
+            o=(base+x)*4
+            row+=pix[o:o+3]
+        rows.append(b'\x00'+bytes(row))
+    raw=b''.join(rows)
+    def ch(t,data):
+        return struct.pack('>I',len(data))+t+data+struct.pack('>I',zlib.crc32(t+data)&0xffffffff)
+    png=b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',len(rows[0])-1,len(rows),8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw,9))+ch(b'IEND',b'')
+    b=base64.b64encode(png).decode()
+    print('PNG_LEN=%d B64_LEN=%d' % (len(png),len(b)))
     step=3400
     for i in range(0,len(b),step):
         print('::notice title=IMGJ%d::%s' % (i//step+1,b[i:i+step]))
