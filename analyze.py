@@ -15,7 +15,7 @@ if not lib:
     print('ANNO|LIB_MAPS|NONE')
     sys.exit(0)
 base=min(r[0]-r[3] for r in lib)
-print('ANNO|LIB_BASE|0x%x ranges=%d' % (base, len(lib)))
+print('ANNO|LIB_BASE_CALC|0x%x ranges=%d' % (base, len(lib)))
 
 ranges=[]
 for f in sorted(os.listdir('.')):
@@ -26,6 +26,20 @@ for f in sorted(os.listdir('.')):
         if d: ranges.append((st,d))
 ranges.sort()
 print('ANNO|DUMPS|%d ranges total=%d' % (len(ranges), sum(len(d) for _,d in ranges)))
+
+# self-calibrate the load base from a string we know is in the file
+probe=b'SetControllerSide\x00'
+cal=None
+for st,d in ranges:
+    j=d.find(probe)
+    if j>=0:
+        cal=st+j-0x2488c09
+        print('ANNO|CALIB|found at 0x%x base=0x%x delta_vs_calc=%d' % (st+j, cal, cal-base))
+        break
+if cal is None:
+    print('ANNO|CALIB|NOT_FOUND')
+else:
+    base=cal
 
 libso=open('libfifa.so','rb').read()
 
