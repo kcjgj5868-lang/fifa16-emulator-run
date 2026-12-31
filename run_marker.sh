@@ -91,7 +91,7 @@ echo "=== listener ==="
 python3 - <<'PY' > listener.log 2>&1 &
 import socket,binascii
 s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
-s.bind(('0.0.0.0',25200)); s.listen(4); s.settimeout(100)
+s.bind(('0.0.0.0',25200)); s.listen(4); s.settimeout(170)
 try:
     c,a=s.accept(); print('ACCEPT %s' % (a,),flush=True)
     c.settimeout(15); data=b''
@@ -114,9 +114,13 @@ timeout 120 adb shell wm size 360x640 || true
 timeout 120 adb shell wm density 160 || true
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
-sleep 60
+sleep 40
+timeout 180 adb exec-out screencap -p > shot_a.png || true
+ls -l shot_a.png
+sleep 50
 timeout 180 adb exec-out screencap -p > shot.png || true
 ls -l shot.png
+timeout 120 adb logcat -d 2>/dev/null | grep -aiE "starthalf|direct.?ip|match|connect" | tail -8 >> /tmp/notes.txt || true
 PID=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 note "PID=$PID"
 cat listener.log >> $NOTE
@@ -137,11 +141,16 @@ try:
 except Exception as e:
     b=''
     print('::notice title=SHOT_ERR::%s' % e)
+try:
+    ba=base64.b64encode(open('shot_a.png','rb').read()).decode()
+except Exception:
+    ba=''
 print('IMGB64LEN=%d' % len(b))
 with open(os.environ.get('GITHUB_STEP_SUMMARY','/tmp/summary.md'),'a') as f:
     f.write('## NET TEST\n\n')
     f.write(summ.replace('|','/')+'\n\n')
-    f.write('IMG_B64_LEN=%d\n\n' % len(b))
-    f.write('```\n'+b+'\n```\n')
+    f.write('IMG_B64_LEN=%d IMG_A_B64_LEN=%d\n\n' % (len(b),len(ba)))
+    f.write('```\n'+b+'\n```\n\n')
+    f.write('```\n'+ba+'\n```\n')
 PYOUT
 exit 0
