@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-export NAVMODE=pg
+export NAVMODE=both
 NOTE=/tmp/notes.txt
 : > $NOTE
 note(){ echo "$1" >> $NOTE; }
@@ -12,6 +12,11 @@ timeout 120 adb wait-for-device
 timeout 120 adb shell setenforce 0 || true
 timeout 60 adb shell input keyevent 82 || true
 timeout 60 adb shell wm dismiss-keyguard || true
+timeout 60 adb shell input swipe 540 1700 540 300 150 || true
+sleep 2
+timeout 60 adb shell input keyevent 82 || true
+sleep 1
+timeout 60 adb shell "dumpsys window 2>/dev/null | grep -m1 -i 'mCurrentFocus'" | tr -d '\r' >> /tmp/notes.txt || true
 timeout 60 adb shell svc power stayon true || true
 echo "=== push data ==="
 timeout 120 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
@@ -21,7 +26,7 @@ tar -xf pack.tar -C data_only data || true
 OBBF=$(ls obb_only/obb/*.obb | head -1)
 echo "OBBF=$OBBF"
 NAVMODE=${NAVMODE:-both} python3 patch_nav.py "$OBBF" 2>&1 | tee navpatch.txt
-grep -qE 'DONE ok1=(True|False) ok2=(True|False)' navpatch.txt && note "NAVPATCH=$(grep -oE 'ok1=[A-Za-z]+ ok2=[A-Za-z]+' navpatch.txt)" || note "NAVPATCH=FAIL"
+grep -q 'DONE ok1=' navpatch.txt && note "NAVPATCH=$(grep -oE 'ok1=[A-Za-z]+ ok2=[A-Za-z]+ ok3=[A-Za-z]+' navpatch.txt)" || note "NAVPATCH=FAIL"
 timeout 400 adb push "$OBBF" /sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb || true
 timeout 120 adb shell "ls -l /sdcard/Android/obb/com.ea.gp.fifaworld/" | tr -d '\r' >> /tmp/notes.txt || true
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
@@ -128,7 +133,7 @@ sleep 10
 note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
 PIDX=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 timeout 120 adb logcat -d --pid=$PIDX -v brief 2>/dev/null | tail -60 > crash.txt || true
-timeout 180 adb shell "dumpsys dropbox --print SYSTEM_TOMBSTONE 2>/dev/null | tail -120" | tr -d '\r' > tomb.txt || true
+timeout 180 adb shell "dumpsys dropbox --print SYSTEM_TOMBSTONE 2>/dev/null | tail -200" | tr -d '\r' > tomb.txt || true
 grep -aE "libfifa|pc [0-9a-f]{8}|signal 11|Cause|abort" tomb.txt | tail -25 >> crash.txt || true
 timeout 120 adb logcat -d 2>/dev/null | grep -aE "wrap_printf|wrap_puts|Blaze|Victory|matchmak" | tail -12 >> crash.txt || true
 timeout 120 adb logcat -b crash -d 2>/dev/null | tail -10 >> crash.txt || true

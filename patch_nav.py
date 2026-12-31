@@ -39,17 +39,26 @@ def edit(name, fn):
     return True
 
 MM = r'data\ux\flows\mainflow\gamemodes\pregame\matchmaking\matchmaking.nav'
+PPF = r'data\ux\flows\mainflow\gamemodes\pregame\p2pexchange\p2pexchange.nav'
 PG = r'data\ux\flows\mainflow\gamemodes\real\pregame\pregame.nav'
+TGT = os.environ.get('NAVTARGET', 'Searching')
 
 def mm(d):
     # compress whitespace to make room
     d2 = d.replace(b'"event":   ', b'"event": ').replace(b'"title":      ', b'"title": ').replace(b'"message":    ', b'"message": ')
+    ins = b'"initial": {"targets": ["' + TGT.encode() + b'"]},'
     for nl in (b'\r\n', b'\n'):
         old = b'"unloadOverlay"]' + nl + b'\t\t\t],' + nl + b'\t\t\t"states":'
         if old in d2:
-            new = b'"unloadOverlay"]' + nl + b'\t\t\t],' + nl + b'\t\t\t"initial": {"targets": ["Searching"]},' + nl + b'\t\t\t"states":'
+            new = b'"unloadOverlay"]' + nl + b'\t\t\t],' + nl + b'\t\t\t' + ins + nl + b'\t\t\t"states":'
             return d2.replace(old, new, 1)
     print('MM pattern not found'); return None
+
+def pp(d):
+    old = b'"targets": ["TeamExchangeRedirect"]'
+    if old not in d:
+        print('PP pattern not found'); return None
+    return d.replace(old, b'"targets": ["WaitForTeamExchange"]', 1)
 
 def pg(d):
     for nl in (b'\r\n', b'\n'):
@@ -59,9 +68,13 @@ def pg(d):
             return d.replace(old, new, 1)
     print('PG pattern not found'); return None
 
-mode=os.environ.get('NAVMODE','both')  # both|mm|pg
-ok1 = edit(MM, mm) if mode in ('both','mm') else False
-ok2 = edit(PG, pg) if mode in ('both','pg') else False
+mode=os.environ.get('NAVMODE','both')  # both|mm|pg|pp|none
+if mode=='pp':
+    TGT='P2PExchange'
+print('NAVMODE=%s NAVTARGET=%s' % (mode,TGT))
+ok1 = edit(MM, mm) if mode in ('both','mm','pp') else False
+ok2 = edit(PG, pg) if mode in ('both','pg','pp') else False
+ok3 = edit(PPF, pp) if mode=='pp' else False
 if mode=='none': print('NAVMODE=none: no nav edits')
 f.close()
-print('DONE ok1=%s ok2=%s' % (ok1, ok2))
+print('DONE ok1=%s ok2=%s ok3=%s' % (ok1, ok2, ok3))
