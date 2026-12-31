@@ -111,7 +111,7 @@ PY
 LPID=$!
 sleep 2
 echo "=== launch ==="
-timeout 120 adb shell wm size 240x426 || true
+timeout 120 adb shell wm size 180x320 || true
 timeout 120 adb shell wm density 160 || true
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
@@ -134,15 +134,14 @@ notes=[l for l in open('/tmp/notes.txt').read().strip().split('\n') if l]
 grep=open('logcat_grep.txt').read().strip().replace('|','/')[:200] if os.path.exists('logcat_grep.txt') else ''
 summ=' | '.join(lst+notes+['LC='+grep])
 print('::notice title=SUMMARY::%s' % summ[:900])
-for name,tag in (('shot.png','B'),('shot_a.png','A')):
+for name,tag in (('shot.png','B'),):
     try:
         b=base64.b64encode(open(name,'rb').read()).decode()
     except Exception:
         continue
     print('IMG_%s_LEN=%d' % (tag,len(b)))
-    n=4; step=(len(b)+n-1)//n
-    for i in range(n):
-        part=b[i*step:(i+1)*step]
-        if part: print('::notice title=IMG%s%d::%s' % (tag,i+1,part))
+    step=3800
+    for i in range(0,len(b),step):
+        print('::notice title=IMG%s%d::%s' % (tag,i//step+1,b[i:i+step]))
 PYOUT
 exit 0
