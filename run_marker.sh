@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-export NAVMODE=${NAVMODE:-pp}
+export NAVMODE=${NAVMODE:-none}
 NOTE=/tmp/notes.txt
 : > $NOTE
 note(){ echo "$1" >> $NOTE; }
@@ -68,15 +68,18 @@ python3 - <<'PY' | tee patch_host.txt
 import struct
 p='apklib/lib/armeabi-v7a/libfifa.so'
 d=bytearray(open(p,'rb').read())
-A=0x19f3a8c; C=0x1f1f1c8
-print('orig_at_A=%s' % d[A:A+4].hex())
-bl=0xEB000000 | (((C-(A+8))>>2)&0xFFFFFF)
-d[A:A+4]=struct.pack('<I',bl)
-d[C:C+24]=struct.pack('<I',0xE28F1000)+struct.pack('<I',0xE12FFF1E)+bytes([2,0,0x70,0x62,10,0,2,2,0,0,0,0,0,0,0,0])
+STUB=bytes.fromhex('f14f2de90200a0e30110a0e30020a0e33cc09fe50cc08fe03cff2fe10040a0e130109fe501108fe00400a0e11020a0e324c09fe50cc08fe03cff2fe1f14fbde848304fe2183043e210109fe5011083e0e1ffffea04c0efff3800000038c0efffb4af5e02020062700a0002020000000000000000')
+B=0x267794; ENTRY=0x26776c
+print('orig_entry=%s' % d[ENTRY:ENTRY+8].hex())
+d[B:B+len(STUB)]=STUB
+br=0xEA000000 | (((B-(ENTRY+8))>>2)&0xFFFFFF)
+d[ENTRY:ENTRY+4]=struct.pack('<I',br)
 open(p,'wb').write(bytes(d))
-print('patched_bl=0x%08X at=0x%x cave=0x%x' % (bl,A,C))
+print('entry_branch=0x%08X stub_at=0x%x len=%d' % (br,B,len(STUB)))
+print('after_entry=%s' % d[ENTRY:ENTRY+8].hex())
 PY
-grep -q 'patched_bl' patch_host.txt && note "HOST_PATCH=OK" || note "HOST_PATCH=FAIL"
+grep -q 'entry_branch' patch_host.txt && note "HOST_PATCH=OK" || note "HOST_PATCH=FAIL"
+
 echo "=== build patched apk (always) ==="
 rm -rf apkpatch; mkdir -p apkpatch
 unzip -o -q app.apk -d apkpatch
@@ -98,7 +101,7 @@ timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTE
 LIBPATH=$(timeout 120 adb shell "find /data/app -name libfifa.so 2>/dev/null" | tr -d '\r' | head -1)
 note "LIBPATH=$LIBPATH"
 if [ -n "$LIBPATH" ]; then
-  timeout 120 adb shell "dd if=$LIBPATH bs=1 skip=$((0x19f3a8c)) count=4 2>/dev/null | od -An -tx1" | tr -d '\r' | tr -s ' ' > patch_verify.txt
+  timeout 120 adb shell "dd if=$LIBPATH bs=1 skip=$((0x26776c)) count=8 2>/dev/null | od -An -tx1" | tr -d '\r' | tr -s ' ' > patch_verify.txt
   note "PATCHBYTES=$(cat patch_verify.txt)"
 fi
 echo "=== listener ==="
@@ -185,7 +188,7 @@ eng=rd('eng.txt',430); sig=rd('sig.txt',190)
 summ=' '.join(key)+' || ACC='+(lst[0][:30] if lst else 'NA')+' || ENG='+eng+' || SIG='+sig+' || '+crash[:120]
 print('::notice title=SUMMARY::%s' % summ[:900])
 try:
-  for _f,_tag in (('shot_pre.raw','A'),('shot0.raw','B')):
+  for _f,_tag in (('shot_pre.raw','A'),('shot0.raw','B'),('shot2.raw','C')):
     d=open(_f,'rb').read()
     w,h,f=struct.unpack('<3I',d[:12]); pix=d[12:]
     TW=70; sc=max(1,w//TW)
