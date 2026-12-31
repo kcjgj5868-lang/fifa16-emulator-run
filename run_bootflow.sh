@@ -178,11 +178,11 @@ grep -o 'user.ini nKeys\[[0-9]*\]' logcat_dump.txt | head -1 | tee ini.txt || tr
 echo "STARTHALF=$(grep -c 'StartHalf' logcat_dump.txt)" | tee starthalf.txt
 echo "BOOTFLOW_LOGGED=$(grep -c -a 'BootFlow' logcat_dump.txt)" | tee bootflow_logged.txt
 echo "=== console probes ==="
-grep -a -i -E 'onln|usage:|DebugConsole|console' logcat_dump.txt | head -40 | tee console_probe.txt || true
+grep -a -i -E 'onln|usage:|DebugConsole|console' logcat_dump.txt | head -40 | cut -c1-200 | tee console_probe.txt || true
 echo "=== lua errors ==="
-grep -a -i -E 'Lua error|bad header|unexpected symbol|attempt to (index|call)' logcat_dump.txt | head -10 | tee lua_errors.txt || true
+grep -a -i -E 'Lua error|bad header|unexpected symbol|attempt to (index|call)' logcat_dump.txt | head -10 | cut -c1-200 | tee lua_errors.txt || true
 echo "=== crash scan ==="
-grep -a -i -E 'FATAL|beginning of crash|has died|Force finishing|AndroidRuntime|signal 11|SIGSEGV|ANR in' logcat_dump.txt | head -10 | tee crash.txt || true
+grep -a -i -E 'FATAL|beginning of crash|has died|Force finishing|AndroidRuntime|signal 11|SIGSEGV|ANR in' logcat_dump.txt | head -10 | cut -c1-200 | tee crash.txt || true
 
 echo "=== SUMMARY ==="
 echo "OBB_ORIG=$(awk '{print $1}' obb_device_orig.txt)"
