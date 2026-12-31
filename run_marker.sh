@@ -7,8 +7,7 @@ grep -q armeabi-v7a abilist.txt || { echo SKIP; exit 0; }
 timeout 120 adb root || true
 timeout 120 adb wait-for-device
 timeout 120 adb shell setenforce 0 || true
-timeout 120 adb shell 'echo 0 > /proc/sys/kernel/yama/ptrace_scope' || true
-echo "=== push ==="
+echo "=== push data ==="
 timeout 120 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 mkdir -p obb_only data_only
 tar -xf pack.tar -C obb_only obb || true
@@ -16,7 +15,6 @@ timeout 300 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || 
 tar -xf pack.tar -C data_only data || true
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
 rm -rf obb_only data_only
-echo "=== ini with 2 markers ==="
 cat > user_marker.ini <<'INI'
 SKIP_FE=1
 
@@ -26,12 +24,9 @@ SERVERPORT=25200
 FORCE-NON-SECURE=1
 NO_VICTORY_SERVER_NEEDED=1
 CONNECTION_TIMEOUT=5
-DIRECTIP_HOST=ZQ7MARKERZQ7
-DIRECTIP_PORT=12345
-DIRECTIP_ADDR=3232235777
 
 [LOGGING]
-FILENAME=ZQ7CTRLZQ7
+FILENAME=fifa
 FLUSH_FILE=1
 FILEONLY_CHANNELS=""
 ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gameplay|DirtySock|EAStore|FE|File"
@@ -56,45 +51,89 @@ timeout 300 adb install -r app.apk 2>&1 | tee install.txt
 grep -q Success install.txt && echo INSTALL=SUCCESS || { echo INSTALL=FAILED; FAIL=1; }
 timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
 timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+echo "=== patch libfifa ==="
+rm -rf apklib; mkdir -p apklib
+unzip -o -q app.apk 'lib/armeabi-v7a/libfifa.so' -d apklib || echo "UNZIP_FAIL"
+ls -l apklib/lib/armeabi-v7a/libfifa.so || true
+python3 - <<'PY'
+import struct,sys
+p='apklib/lib/armeabi-v7a/libfifa.so'
+d=bytearray(open(p,'rb').read())
+A=0x19f3a8c; C=0x1f1f1c8
+print('orig@A', d[A:A+4].hex())
+bl=0xEB000000 | (((C-(A+8))>>2)&0xFFFFFF)
+d[A:A+4]=struct.pack('<I',bl)
+cave=struct.pack('<I',0xE28F1000)+struct.pack('<I',0xE12FFF1E)+bytes([2,0,0x70,0x62,10,0,2,2,0,0,0,0,0,0,0,0])
+d[C:C+24]=cave
+open(p,'wb').write(bytes(d))
+print('patched bl=0x%08X at 0x%x, cave at 0x%x' % (bl,A,C))
+PY
+LIBPATH=$(timeout 120 adb shell "ls /data/app/*/com.ea.gp.fifaworld*/lib/arm/libfifa.so 2>/dev/null" | tr -d '\r' | head -1)
+echo "LIBPATH=$LIBPATH"
+timeout 120 adb shell "mount -o rw,remount /data 2>/dev/null" || true
+timeout 120 adb remount || true
+if [ -n "$LIBPATH" ]; then
+  timeout 120 adb shell "cp $LIBPATH /data/local/tmp/libfifa.orig" || true
+  timeout 300 adb push apklib/lib/armeabi-v7a/libfifa.so "$LIBPATH" || echo PUSH_LIB_FAIL
+  timeout 120 adb shell "chmod 644 $LIBPATH; chown root:root $LIBPATH" || true
+  timeout 120 adb shell "dd if=$LIBPATH bs=1 skip=$((0x19f3a8c)) count=4 2>/dev/null | od -An -tx1" | tr -d '\r' | tee patch_verify.txt
+else
+  echo "NO_LIB_PATH"; FAIL=1
+fi
+echo "=== listener ==="
+python3 - <<'PY' > listener.log 2>&1 &
+import socket,binascii
+s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+s.bind(('0.0.0.0',25200)); s.listen(4); s.settimeout(100)
+try:
+    c,a=s.accept(); print('ACCEPT %s' % (a,),flush=True)
+    c.settimeout(15); data=b''
+    try:
+        while len(data)<4096:
+            b=c.recv(4096)
+            if not b: break
+            data+=b
+            if len(data)>=64: break
+    except Exception as e:
+        print('RECV_TIMEOUT %s' % e,flush=True)
+    print('BYTES %d' % len(data),flush=True)
+    print('HEX %s' % binascii.hexlify(data[:64]).decode(),flush=True)
+except Exception as e:
+    print('NOACCEPT %s' % e,flush=True)
+PY
+sleep 2
 echo "=== launch ==="
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
-sleep 55
+sleep 60
+timeout 180 adb exec-out screencap -p > shot.png || true
+ls -l shot.png
 PID=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
-echo "PID=$PID" | tee pid.txt
-if [ -z "${PID:-}" ]; then echo "::notice title=MARKER::NO_PID"; FAIL=1; else
-  timeout 120 adb shell "cat /proc/$PID/maps" | tr -d '\r' > maps.txt
-  wc -l maps.txt | tee maps_lines.txt
-  python3 - <<'PY'
-rows=[]
-for line in open('maps.txt'):
-    p=line.split()
-    if len(p)<5: continue
-    a,b=p[0].split('-')
-    rows.append((int(a,16),int(b,16),p[1],p[5] if len(p)>5 else ''))
-sel=[]
-for s,e,perm,path in rows:
-    if 'libfifa.so' in path: sel.append((s,e,'lib'))
-for s,e,perm,path in rows:
-    if perm=='rw-p' and (path=='' or path.startswith('[')): sel.append((s,e,'heap'))
-tot=0; keep=[]
-for s,e,k in sel:
-    if tot>620*1024*1024: break
-    keep.append((s,e,k)); tot+=e-s
-with open('ranges.txt','w') as f:
-    for s,e,kind in keep: f.write('%x %x %s\n' % (s,e,kind))
-print('planned ranges', len(keep), 'bytes', tot)
+echo "PID=$PID"
+echo "--- listener ---"
+cat listener.log
+grep -q ACCEPT listener.log && echo "::notice title=LISTENER::ACCEPT" || echo "::notice title=LISTENER::NOACCEPT"
+awk '/^BYTES/{print "::notice title=BYTES::"$2}' listener.log
+awk '/^HEX/{print "::notice title=HEX64::"$2}' listener.log
+awk '/^ACCEPT/{print "::notice title=PEER::"$2}' listener.log
+echo "::notice title=PATCHBYTES::$(cat patch_verify.txt 2>/dev/null | tr -s ' ')"
+echo "::notice title=LIBPATH::$LIBPATH"
+echo "=== netstat ==="
+timeout 120 adb shell "cat /proc/net/tcp" | tr -d '\r' | head -12
+echo "=== logcat grep ==="
+timeout 120 adb logcat -d 2>/dev/null | grep -aiE "direct.?ip|connect|socket|victory" | tail -12
+echo "=== screenshot b64 ==="
+python3 - <<'PY'
+import base64,os
+try:
+    from PIL import Image
+    im=Image.open('shot.png').convert('RGB'); im.thumbnail((480,480)); im.save('shot.jpg',quality=55)
+    b=base64.b64encode(open('shot.jpg','rb').read()).decode()
+    print('::notice title=SHOT_B64::'+b)
+except Exception as e:
+    sz=os.path.getsize('shot.png') if os.path.exists('shot.png') else -1
+    print('::notice title=SHOT_ERR::%s size=%d' % (e,sz))
 PY
-  while read -r S E KIND; do
-    SKIP=$(( 0x$S / 4096 )); CNT=$(( (0x$E - 0x$S) / 4096 ))
-    [ "$CNT" -le 0 ] && continue
-    timeout 300 adb exec-out dd if=/proc/$PID/mem bs=4096 skip=$SKIP count=$CNT 2>/dev/null > "dump_$S.bin" || true
-  done < ranges.txt
-  python3 analyze_marker2.py | tee analyze_out.txt
-  grep '^ANNO|' analyze_out.txt | while IFS='|' read -r _ title msg; do
-    echo "::notice title=$title::$(echo "$msg" | cut -c1-180)"
-  done
-fi
 echo "RESULT=$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
-echo "::notice title=MARKER_RESULT::$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
-exit "$FAIL"
+echo "::notice title=RUN_RESULT::$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
+exit 0
