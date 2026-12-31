@@ -1,6 +1,7 @@
 #!/bin/bash
 set -u
 export NAVMODE=${NAVMODE:-none}
+export STUBMODE=${STUBMODE:-none}
 NOTE=/tmp/notes.txt
 : > $NOTE
 note(){ echo "$1" >> $NOTE; }
@@ -61,14 +62,15 @@ for p in /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/
 done
 for f in platform.ini product.ini ; do timeout 300 adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true ; done
 timeout 120 adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
+if [ "${STUBMODE:-net}" != "none" ]; then
 echo "=== patch lib on host ==="
 rm -rf apklib; mkdir -p apklib
 unzip -o -q app.apk 'lib/armeabi-v7a/libfifa.so' -d apklib && note "UNZIP=OK" || note "UNZIP=FAIL"
 python3 - <<'PY' | tee patch_host.txt
-import struct
+import struct, os
 p='apklib/lib/armeabi-v7a/libfifa.so'
 d=bytearray(open(p,'rb').read())
-STUB=bytes.fromhex('00109fe5f4ffffeab4af5e02')
+STUB=bytes.fromhex('f14f2de90200a0e30110a0e30020a0e330c09fe50cc08fe03cff2fe10040a0e124109fe501108fe00400a0e11020a0e318c09fe50cc08fe03cff2fe1f14fbde80c109fe5e4ffffea04c0efff2c00000038c0efffb4af5e02020062710a0002020000000000000000' if os.environ.get('STUBMODE','net')=='net' else '00109fe5f4ffffeab4af5e02')
 B=0x267794; ENTRY=0x26776c
 print('orig_entry=%s' % d[ENTRY:ENTRY+8].hex())
 d[B:B+len(STUB)]=STUB
@@ -92,9 +94,12 @@ ZIPALIGN=$(ls $ANDROID_HOME/build-tools/*/zipalign 2>/dev/null | tail -1)
 echo "APKSIGNER=$APKSIGNER ZIPALIGN=$ZIPALIGN"
 if [ -n "$ZIPALIGN" ]; then $ZIPALIGN -f -p 4 app_patched.apk app_aligned.apk >/dev/null 2>&1 && mv app_aligned.apk app_patched.apk; fi
 if [ -n "$APKSIGNER" ]; then $APKSIGNER sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android app_patched.apk 2>&1 | tail -2; note "SIGNED=YES"; else note "SIGNED=NO"; fi
+fi
+if [ "${STUBMODE:-net}" = "none" ]; then APKFILE=app.apk; else APKFILE=app_patched.apk; fi
+note "APKFILE=$APKFILE"
 echo "=== install ==="
 timeout 120 adb uninstall com.ea.gp.fifaworld || true
-timeout 300 adb install -r app_patched.apk 2>&1 | tee install.txt
+timeout 300 adb install -r "$APKFILE" 2>&1 | tee install.txt
 grep -q Success install.txt && { echo INSTALL=SUCCESS; note "INSTALL=PATCHED_OK"; } || { echo INSTALL=FAILED; note "INSTALL=PATCHED_FAIL"; FAIL=1; }
 timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
 timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
