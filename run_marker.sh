@@ -68,7 +68,7 @@ python3 - <<'PY' | tee patch_host.txt
 import struct
 p='apklib/lib/armeabi-v7a/libfifa.so'
 d=bytearray(open(p,'rb').read())
-STUB=bytes.fromhex('f14f2de90200a0e30110a0e30020a0e330c09fe50cc08fe03cff2fe10040a0e124109fe501108fe00400a0e11020a0e318c09fe50cc08fe03cff2fe1f14fbde80c109fe5e4ffffea04c0efff2c00000038c0efffb4af5e02020062700a0002020000000000000000')
+STUB=bytes.fromhex('f14f2de90200a0e30110a0e30020a0e330c09fe50cc08fe03cff2fe10040a0e124109fe501108fe00400a0e11020a0e318c09fe50cc08fe03cff2fe1f14fbde80c109fe5e4ffffea04c0efff2c00000038c0efffb4af5e02020062710a0002020000000000000000')
 B=0x267794; ENTRY=0x26776c
 print('orig_entry=%s' % d[ENTRY:ENTRY+8].hex())
 d[B:B+len(STUB)]=STUB
@@ -126,6 +126,26 @@ except Exception as e:
     print('NOACCEPT %s' % e,flush=True)
 PY
 LPID=$!
+python3 - <<'PY2' > listener2.log 2>&1 &
+import socket,binascii
+s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+s.bind(('0.0.0.0',25201)); s.listen(4); s.settimeout(150)
+try:
+    c,a=s.accept(); print('ACCEPT %s' % (a,),flush=True)
+    c.settimeout(15); data=b''
+    try:
+        while len(data)<4096:
+            b=c.recv(4096)
+            if not b: break
+            data+=b
+            if len(data)>=64: break
+    except Exception as e:
+        print('RECV_TIMEOUT %s' % e,flush=True)
+    print('BYTES %d' % len(data),flush=True)
+except Exception as e:
+    print('NOACCEPT %s' % e,flush=True)
+PY2
+LPID2=$!
 sleep 2
 echo "=== launch ==="
 timeout 120 adb logcat -c || true
@@ -170,6 +190,7 @@ PID=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 note "PID90=$PID"
 timeout 120 adb logcat -d 2>/dev/null | grep -aiE "fatal|exception|nav|assert|abort|SIGSEGV" | tail -10 > logcat2.txt || true
 cat listener.log >> $NOTE
+cat listener2.log >> $NOTE
 cat logcat2.txt >> $NOTE
 echo "--- listener (waiting for timeout) ---"; wait $LPID 2>/dev/null || true; cat listener.log
 echo "--- notes ---"; cat $NOTE
@@ -185,7 +206,8 @@ for l in notes:
 def rd(f,n):
     return open(f).read().strip().replace('|','/').replace(chr(10),' ; ')[:n] if os.path.exists(f) else ''
 eng=rd('eng.txt',430); sig=rd('sig.txt',190)
-summ=' '.join(key)+' || ACC='+(lst[0][:30] if lst else 'NA')+' || ENG='+eng+' || SIG='+sig+' || '+crash[:120]
+lst2=open('listener2.log').read().strip().split('\n') if os.path.exists('listener2.log') else ['NO_LOG']
+summ=' '.join(key)+' || ACC='+(lst[0][:30] if lst else 'NA')+' || ACC2='+(lst2[0][:30] if lst2 else 'NA')+' || ENG='+eng+' || SIG='+sig+' || '+crash[:120]
 print('::notice title=SUMMARY::%s' % summ[:900])
 try:
   for _f,_tag in (('shot_pre.raw','A'),('shot0.raw','B'),('shot2.raw','C')):
