@@ -68,7 +68,7 @@ python3 - <<'PY' | tee patch_host.txt
 import struct
 p='apklib/lib/armeabi-v7a/libfifa.so'
 d=bytearray(open(p,'rb').read())
-STUB=bytes.fromhex('f14f2de90200a0e30110a0e30020a0e330c09fe50cc08fe03cff2fe10040a0e124109fe501108fe00400a0e11020a0e318c09fe50cc08fe03cff2fe1f14fbde80c109fe5e4ffffea04c0efff2c00000038c0efffb4af5e02020062710a0002020000000000000000')
+STUB=bytes.fromhex('00109fe5f4ffffeab4af5e02')
 B=0x267794; ENTRY=0x26776c
 print('orig_entry=%s' % d[ENTRY:ENTRY+8].hex())
 d[B:B+len(STUB)]=STUB
