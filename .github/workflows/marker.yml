@@ -67,10 +67,10 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 28
-          target: default
+          target: google_apis
           arch: x86
           disable-animations: true
-          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -no-snapshot-save -partition-size 12288
+          emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 6144 -no-snapshot-save -partition-size 12288
           script: |
             bash run_marker.sh
       - name: Upload results
