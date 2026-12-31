@@ -10,6 +10,9 @@ grep -q armeabi-v7a abilist.txt || { echo SKIP; exit 0; }
 timeout 120 adb root || true
 timeout 120 adb wait-for-device
 timeout 120 adb shell setenforce 0 || true
+timeout 60 adb shell input keyevent 82 || true
+timeout 60 adb shell wm dismiss-keyguard || true
+timeout 60 adb shell svc power stayon true || true
 echo "=== push data ==="
 timeout 120 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 mkdir -p obb_only data_only
@@ -137,7 +140,10 @@ note "PID30=$PID30"
 timeout 180 adb exec-out screencap > shot.raw || true
 ls -l shot.raw
 timeout 120 adb logcat -d 2>/dev/null | grep -aiE "fatal|exception|nav|assert|abort|SIGSEGV" | tail -6 > logcat_grep.txt || true
-sleep 60
+sleep 30
+timeout 180 adb exec-out screencap > shot2.raw || true
+ls -l shot2.raw
+sleep 30
 PID=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 note "PID90=$PID"
 timeout 120 adb logcat -d 2>/dev/null | grep -aiE "fatal|exception|nav|assert|abort|SIGSEGV" | tail -10 > logcat2.txt || true
