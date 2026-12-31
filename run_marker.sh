@@ -128,7 +128,9 @@ sleep 10
 note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
 PIDX=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 timeout 120 adb logcat -d --pid=$PIDX -v brief 2>/dev/null | tail -60 > crash.txt || true
-timeout 120 adb logcat -d 2>/dev/null | grep -aE "#0[0-9] pc|backtrace|libfifa|signal 11|Cause:" | tail -25 >> crash.txt || true
+timeout 180 adb shell "dumpsys dropbox --print SYSTEM_TOMBSTONE 2>/dev/null | tail -120" | tr -d '\r' > tomb.txt || true
+grep -aE "libfifa|pc [0-9a-f]{8}|signal 11|Cause|abort" tomb.txt | tail -25 >> crash.txt || true
+timeout 120 adb logcat -d 2>/dev/null | grep -aE "wrap_printf|wrap_puts|Blaze|Victory|matchmak" | tail -12 >> crash.txt || true
 timeout 120 adb logcat -b crash -d 2>/dev/null | tail -10 >> crash.txt || true
 ls -l /sdcard/Android/data/com.ea.gp.fifaworld/*.log 2>/dev/null | head -3 >> crash.txt || true
 timeout 120 adb logcat -d 2>/dev/null | grep -aE "Fatal signal|DEBUG   |backtrace|#0[0-9] |libfifa|SIGSEGV|Abort message" | tail -20 >> crash.txt || true
