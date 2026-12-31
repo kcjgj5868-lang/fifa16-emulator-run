@@ -13,8 +13,12 @@ echo "=== push data ==="
 timeout 120 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 mkdir -p obb_only data_only
 tar -xf pack.tar -C obb_only obb || true
-timeout 300 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
 tar -xf pack.tar -C data_only data || true
+OBBF=$(ls obb_only/obb/*.obb | head -1)
+echo "OBBF=$OBBF"
+python3 patch_nav.py "$OBBF" 2>&1 | tee navpatch.txt
+grep -q 'DONE ok1=True ok2=True' navpatch.txt && note "NAVPATCH=OK" || note "NAVPATCH=FAIL"
+timeout 400 adb push "$OBBF" /sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb || true
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
 rm -rf obb_only data_only
 cat > user_marker.ini <<'INI'
