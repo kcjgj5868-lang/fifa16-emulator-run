@@ -1,13 +1,13 @@
 #!/bin/bash
-# bootflow: one file, one path, one replacement.
-# Replaces ONLY data\ux\flows\bootflow\BootFlow.lua inside the shipped OBB, proves the
+# console: one file, one path, one replacement.
+# Replaces ONLY data\ux\main\Root.lua inside the shipped OBB, proves the
 # archive tree is identical to the original except that single entry, then boots the game.
-# BootFlow_p6 calls SetControllerSide(1,1) inside finalize() and then boots on normally.
+# Root_p1 shows the debug console at boot and runs "onln" to print its command list.
 set -u
 FAIL=0
 fail() { echo "FAIL: $*"; FAIL=1; }
 OBB=/sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb
-BOOTFLOW='data\ux\flows\bootflow\BootFlow.lua'
+ROOTPATH='data\ux\main\Root.lua'
 
 echo "=== abilist ==="
 timeout 120 adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
@@ -72,12 +72,12 @@ timeout 300 adb pull "$OBB" pulled.obb || fail "pull failed"
 md5sum pulled.obb | tee obb_pulled_md5.txt
 
 echo "=== payload ==="
-base64 -d BootFlow_p6.luac.b64 > BootFlow_p6.luac || fail "decode failed"
-md5sum BootFlow_p6.luac | tee payload_md5.txt
-stat -c%s BootFlow_p6.luac | tee payload_size.txt
-python3 big4.py cat pulled.obb "$BOOTFLOW" > BootFlow_orig.luac || fail "extract orig failed"
-stat -c%s BootFlow_orig.luac | tee orig_size.txt
-cmp -s BootFlow_orig.luac BootFlow_p6.luac && echo "SAME_AS_ORIG=YES" || echo "SAME_AS_ORIG=NO"
+base64 -d Root_p1.luac.b64 > Root_p1.luac || fail "decode failed"
+md5sum Root_p1.luac | tee payload_md5.txt
+stat -c%s Root_p1.luac | tee payload_size.txt
+python3 big4.py cat pulled.obb "$ROOTPATH" > Root_orig.luac || fail "extract orig failed"
+stat -c%s Root_orig.luac | tee orig_size.txt
+cmp -s Root_orig.luac Root_p1.luac && echo "SAME_AS_ORIG=YES" || echo "SAME_AS_ORIG=NO"
 
 echo "=== tree check helper ==="
 cat > tree_check.py <<'PY'
@@ -85,12 +85,12 @@ import sys, importlib.util
 spec = importlib.util.spec_from_file_location("big4", "big4.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 orig, new = sys.argv[1], sys.argv[2]
-key = b'data\\ux\\flows\\bootflow\\BootFlow.lua'
+key = b'data\\ux\\main\\Root.lua'
 a = m.parse(orig)
 na = [n for _, _, n in a['recs']]
 print("TREE_ORIG_ENTRIES=%d" % len(na))
 print("TREE_ORIG_DUP_PATHS=%d" % (len(na) - len(set(na))))
-print("TREE_BOOTFLOW_ENTRIES=%d" % na.count(key))
+print("TREE_ROOT_ENTRIES=%d" % na.count(key))
 if new == '-':
     sys.exit(0)
 b = m.parse(new)
@@ -114,18 +114,18 @@ with open(orig, 'rb') as fa, open(new, 'rb') as fb:
 print("TREE_DIFF_COUNT=%d" % len(diffs))
 for d in diffs[:5]:
     print("TREE_DIFF %s %d -> %d" % d)
-ok = (na == nb and len(diffs) == 1 and diffs[0][0] == 'data\\ux\\flows\\bootflow\\BootFlow.lua')
+ok = (na == nb and len(diffs) == 1 and diffs[0][0] == 'data\\ux\\main\\Root.lua')
 print("TREE_RESULT=%s" % ("PASS" if ok else "FAIL"))
 PY
 python3 tree_check.py pulled.obb - | tee tree_orig.txt
-BF_N=$(grep -o 'TREE_BOOTFLOW_ENTRIES=[0-9]*' tree_orig.txt | cut -d= -f2)
-if [ "${BF_N:-0}" != "1" ]; then fail "BootFlow.lua appears ${BF_N:-0} times in the archive, expected exactly 1"; fi
+ROOT_N=$(grep -o 'TREE_ROOT_ENTRIES=[0-9]*' tree_orig.txt | cut -d= -f2)
+if [ "${ROOT_N:-0}" != "1" ]; then fail "BootFlow.lua appears ${ROOT_N:-0} times in the archive, expected exactly 1"; fi
 
 echo "=== rebuild: BootFlow only ==="
-python3 big4.py rebuild pulled.obb rebuiltB.obb --preserve-slack --replace "$BOOTFLOW=BootFlow_p6.luac" | tee rebuildB.txt || fail "rebuild failed"
+python3 big4.py rebuild pulled.obb rebuiltB.obb --preserve-slack --replace "$ROOTPATH=Root_p1.luac" | tee rebuildB.txt || fail "rebuild failed"
 python3 big4.py verify rebuiltB.obb | tee verifyB.txt || fail "verify failed"
-python3 big4.py cat rebuiltB.obb "$BOOTFLOW" > chk_bf.luac || fail "check BootFlow failed"
-cmp -s chk_bf.luac BootFlow_p6.luac && echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt || { echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "replacement mismatch"; }
+python3 big4.py cat rebuiltB.obb "$ROOTPATH" > chk_root.luac || fail "check BootFlow failed"
+cmp -s chk_root.luac Root_p1.luac && echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt || { echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "replacement mismatch"; }
 echo "=== tree compare: original vs rebuilt ==="
 python3 tree_check.py pulled.obb rebuiltB.obb | tee tree_compare.txt
 grep -q 'TREE_RESULT=PASS' tree_compare.txt || fail "tree compare failed"
@@ -183,7 +183,7 @@ echo "OBB_ORIG=$(awk '{print $1}' obb_device_orig.txt)"
 echo "OBB_NEW=$(awk '{print $1}' obb_device_new.txt)"
 echo "PAYLOAD=$(cat payload_md5.txt) size=$(cat payload_size.txt) orig_size=$(cat orig_size.txt)"
 echo "REPLACEMENT_OK=$(cat replacement_ok.txt)"
-echo "TREE=$(grep -E 'TREE_ORIG_ENTRIES|TREE_NEW_ENTRIES|TREE_SAME_ORDER_AND_NAMES|TREE_EXTRA_PATHS|TREE_MISSING_PATHS|TREE_DIFF_COUNT|TREE_BOOTFLOW_ENTRIES|TREE_RESULT' tree_compare.txt | tr '\n' ' ')"
+echo "TREE=$(grep -E 'TREE_ORIG_ENTRIES|TREE_NEW_ENTRIES|TREE_SAME_ORDER_AND_NAMES|TREE_EXTRA_PATHS|TREE_MISSING_PATHS|TREE_DIFF_COUNT|TREE_ROOT_ENTRIES|TREE_RESULT' tree_compare.txt | tr '\n' ' ')"
 echo "VERIFY=$(grep -o 'ok=[A-Za-z]*' verifyB.txt)"
 echo "STARTHALF=$(cat starthalf.txt) BOOTFLOW_LOGGED=$(cat bootflow_logged.txt)"
 echo "RESULT=$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
