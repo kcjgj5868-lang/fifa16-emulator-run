@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-export NAVMODE=none
+export NAVMODE=pg
 NOTE=/tmp/notes.txt
 : > $NOTE
 note(){ echo "$1" >> $NOTE; }
@@ -119,11 +119,11 @@ sleep 2
 echo "=== launch ==="
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa 2>&1 | tr -d '\r' | tee -a /tmp/notes.txt || true
-sleep 12
-note "PID12=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
-timeout 120 adb logcat -d 2>/dev/null | grep -aiE "DEBUG|libc|AndroidRuntime|Fatal signal|fifaworld" | tail -25 > logcat0.txt || true
+sleep 10
+note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
+timeout 120 adb logcat -d 2>/dev/null | grep -aE "Fatal signal|DEBUG   |backtrace|#0[0-9] |libfifa|SIGSEGV|Abort message" | tail -30 > logcat0.txt || true
 cat logcat0.txt >> /tmp/notes.txt
-sleep 18
+sleep 8
 PID30=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 note "PID30=$PID30"
 timeout 180 adb exec-out screencap > shot.raw || true
