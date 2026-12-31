@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-export NAVMODE=both
+export NAVMODE=${NAVMODE:-pp}
 NOTE=/tmp/notes.txt
 : > $NOTE
 note(){ echo "$1" >> $NOTE; }
