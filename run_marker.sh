@@ -121,7 +121,10 @@ timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa 2>&1 | tr -d '\r' | tee -a /tmp/notes.txt || true
 sleep 10
 note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
-timeout 120 adb logcat -b crash -d 2>/dev/null | tail -40 > crash.txt || true
+PIDX=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
+timeout 120 adb logcat -d --pid=$PIDX -v brief 2>/dev/null | tail -60 > crash.txt || true
+timeout 120 adb logcat -b crash -d 2>/dev/null | tail -20 >> crash.txt || true
+ls -l /sdcard/Android/data/com.ea.gp.fifaworld/*.log 2>/dev/null | head -3 >> crash.txt || true
 timeout 120 adb logcat -d 2>/dev/null | grep -aE "Fatal signal|DEBUG   |backtrace|#0[0-9] |libfifa|SIGSEGV|Abort message" | tail -20 >> crash.txt || true
 wc -l crash.txt
 cat logcat0.txt >> /tmp/notes.txt
