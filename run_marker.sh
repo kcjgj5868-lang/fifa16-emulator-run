@@ -127,7 +127,10 @@ sleep 2
 echo "=== launch ==="
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa 2>&1 | tr -d '\r' | tee -a /tmp/notes.txt || true
-sleep 18
+sleep 8
+timeout 180 adb exec-out screencap > shot_pre.raw || true
+ls -l shot_pre.raw >> /tmp/notes.txt || true
+sleep 10
 timeout 120 adb shell "dumpsys meminfo com.ea.gp.fifaworld 2>/dev/null | head -12" | tr -d '\r' | tr '\n' ' ' | cut -c1-200 >> /tmp/notes.txt || true
 sleep 10
 note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
@@ -140,6 +143,8 @@ timeout 180 adb shell "dumpsys dropbox --print SYSTEM_TOMBSTONE 2>/dev/null | ta
 grep -aE "libfifa|pc [0-9a-f]{8}|signal 11|Cause|abort" tomb.txt | tail -25 >> crash.txt || true
 timeout 120 adb logcat -d 2>/dev/null | grep -aE "wrap_printf|wrap_puts|Blaze|Victory|matchmak" | tail -12 >> crash.txt || true
 timeout 120 adb logcat -b crash -d 2>/dev/null | tail -10 >> crash.txt || true
+timeout 120 adb logcat -d 2>/dev/null | grep -aE "wrap_printf|wrap_puts" | tail -8 | cut -c1-160 > eng.txt || true
+timeout 120 adb logcat -d 2>/dev/null | grep -aE "Fatal signal|SIGSEGV|Abort message|libfifa|Cause:" | tail -6 | cut -c1-160 > sig.txt || true
 GLOG=$(timeout 120 adb shell "ls /sdcard/Android/data/com.ea.gp.fifaworld/*.log 2>/dev/null | head -1" | tr -d '\r')
 note "GLOG=$GLOG"
 if [ -n "$GLOG" ]; then timeout 120 adb shell "tail -12 $GLOG" | tr -d '\r' > gamelog.txt || true; fi
@@ -174,13 +179,16 @@ key=[]
 for l in notes:
     for tok in l.split(' '):
         if tok.startswith(('PID10=','PID30=','PID90=','NAVPATCH=','PATCHBYTES=','GLOG=')): key.append(tok)
-gl=open('gamelog.txt').read().strip().replace('|','/').replace(chr(10),' ; ')[:380] if os.path.exists('gamelog.txt') else ''
-summ=' '.join(key)+' || ACC='+(lst[0][:40] if lst else 'NA')+' || GL='+gl+' || '+crash[:200]
+def rd(f,n):
+    return open(f).read().strip().replace('|','/').replace(chr(10),' ; ')[:n] if os.path.exists(f) else ''
+eng=rd('eng.txt',430); sig=rd('sig.txt',190)
+summ=' '.join(key)+' || ACC='+(lst[0][:30] if lst else 'NA')+' || ENG='+eng+' || SIG='+sig+' || '+crash[:120]
 print('::notice title=SUMMARY::%s' % summ[:900])
 try:
-    d=open('shot0.raw','rb').read()
+  for _f,_tag in (('shot_pre.raw','A'),('shot0.raw','B')):
+    d=open(_f,'rb').read()
     w,h,f=struct.unpack('<3I',d[:12]); pix=d[12:]
-    TW=90; sc=max(1,w//TW)
+    TW=70; sc=max(1,w//TW)
     rows=[]
     for y in range(0,h,sc):
         base=y*w
@@ -197,7 +205,7 @@ try:
     print('PNG_LEN=%d B64_LEN=%d' % (len(png),len(b)))
     step=3200
     for i in range(0,min(len(b),12*step),step):
-        print('::notice title=IMGJ%d::%s' % (i//step+1,b[i:i+step]))
+        print('::notice title=IMG%s%d::%s' % (_tag,i//step+1,b[i:i+step]))
 except Exception as e:
     print('::notice title=SHOT_ERR::%s' % e)
 PYOUT
