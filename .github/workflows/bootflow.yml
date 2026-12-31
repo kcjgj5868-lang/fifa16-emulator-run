@@ -95,7 +95,7 @@ jobs:
             f="s$n.png"
             if [ -f "$f" ]; then
               ls -l "$f"
-              if command -v convert >/dev/null; then convert "$f" -resize 720x -quality 50 "small_$f.jpg"; else cp "$f" "small_$f.jpg"; fi
+              if command -v convert >/dev/null; then convert "$f" -resize 480x -quality 35 "small_$f.jpg"; else cp "$f" "small_$f.jpg"; fi
               echo "B64S$n"
               base64 -w0 "small_$f.jpg"
               echo
