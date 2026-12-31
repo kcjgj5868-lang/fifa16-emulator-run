@@ -115,8 +115,8 @@ PY
 LPID=$!
 sleep 2
 echo "=== launch ==="
-timeout 120 adb shell wm size 180x320 || true
-timeout 120 adb shell wm density 160 || true
+timeout 120 adb shell wm size reset || true
+timeout 120 adb shell wm density reset || true
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 sleep 40
@@ -132,20 +132,25 @@ cat listener.log >> $NOTE
 echo "--- listener (waiting for timeout) ---"; wait $LPID 2>/dev/null || true; cat listener.log
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
-import base64,os
+import base64,os,subprocess
 lst=open('listener.log').read().strip().split('\n') if os.path.exists('listener.log') else ['NO_LOG']
 notes=[l for l in open('/tmp/notes.txt').read().strip().split('\n') if l]
-grep=open('logcat_grep.txt').read().strip().replace('|','/')[:200] if os.path.exists('logcat_grep.txt') else ''
+grep=open('logcat_grep.txt').read().strip().replace('|','/')[:160] if os.path.exists('logcat_grep.txt') else ''
 summ=' | '.join(lst+notes+['LC='+grep])
 print('::notice title=SUMMARY::%s' % summ[:900])
-for name,tag in (('shot.png','B'),):
-    try:
-        b=base64.b64encode(open(name,'rb').read()).decode()
-    except Exception:
-        continue
-    print('IMG_%s_LEN=%d' % (tag,len(b)))
-    step=3800
+subprocess.run('pip install --quiet pillow 2>/dev/null', shell=True)
+try:
+    from PIL import Image
+    im=Image.open('shot.png').convert('RGB')
+    w,h=im.size; nh=max(1,int(h*240.0/w))
+    im=im.resize((240,nh))
+    im.save('shot.jpg',quality=50)
+    b=base64.b64encode(open('shot.jpg','rb').read()).decode()
+    print('JPEG_B64_LEN=%d' % len(b))
+    step=3400
     for i in range(0,len(b),step):
-        print('::notice title=IMG%s%d::%s' % (tag,i//step+1,b[i:i+step]))
+        print('::notice title=IMGJ%d::%s' % (i//step+1,b[i:i+step]))
+except Exception as e:
+    print('::notice title=SHOT_ERR::%s' % e)
 PYOUT
 exit 0
