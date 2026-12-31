@@ -122,17 +122,26 @@ note "PID=$PID"
 cat listener.log >> $NOTE
 echo "--- listener ---"; cat listener.log
 echo "--- notes ---"; cat $NOTE
-python3 - <<'PY'
+python3 - <<'PYOUT'
 import base64,os
-n=open('/tmp/notes.txt').read()
-print('::notice title=SUMMARY::%s' % n.replace('\n',' | ')[:900])
+notes=open('/tmp/notes.txt').read().strip().split('\n')
+lst=open('listener.log').read().strip().split('\n') if os.path.exists('listener.log') else ['NO_LOG']
+order=[]
+for l in lst:
+    if l.startswith(('ACCEPT','NOACCEPT','BYTES','HEX','RECV')): order.append(l[:200])
+for l in notes: order.append(l[:300])
+summ=' | '.join(order)
+print('::notice title=SUMMARY::%s' % summ[:900])
 try:
     b=base64.b64encode(open('shot.png','rb').read()).decode()
-    print('SHOTLEN=%d' % len(b))
-    half=(len(b)+1)//2
-    print('::notice title=SHOT1::'+b[:half])
-    print('::notice title=SHOT2::'+b[half:])
 except Exception as e:
+    b=''
     print('::notice title=SHOT_ERR::%s' % e)
-PY
+print('IMGB64LEN=%d' % len(b))
+with open(os.environ.get('GITHUB_STEP_SUMMARY','/tmp/summary.md'),'a') as f:
+    f.write('## NET TEST\n\n')
+    f.write(summ.replace('|','/')+'\n\n')
+    f.write('IMG_B64_LEN=%d\n\n' % len(b))
+    f.write('```\n'+b+'\n```\n')
+PYOUT
 exit 0
