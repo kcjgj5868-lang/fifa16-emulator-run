@@ -62,5 +62,6 @@ def pg(d):
 mode=os.environ.get('NAVMODE','both')  # both|mm|pg
 ok1 = edit(MM, mm) if mode in ('both','mm') else False
 ok2 = edit(PG, pg) if mode in ('both','pg') else False
+if mode=='none': print('NAVMODE=none: no nav edits')
 f.close()
 print('DONE ok1=%s ok2=%s' % (ok1, ok2))

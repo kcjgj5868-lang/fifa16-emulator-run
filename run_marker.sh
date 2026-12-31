@@ -1,6 +1,6 @@
 #!/bin/bash
 set -u
-export NAVMODE=pg
+export NAVMODE=none
 NOTE=/tmp/notes.txt
 : > $NOTE
 note(){ echo "$1" >> $NOTE; }
@@ -121,7 +121,7 @@ timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa 2>&1 | tr -d '\r' | tee -a /tmp/notes.txt || true
 sleep 12
 note "PID12=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
-timeout 120 adb logcat -d 2>/dev/null | grep -aiE "fifaworld|fifa|DEBUG|libc|FATAL" | tail -8 > logcat0.txt || true
+timeout 120 adb logcat -d 2>/dev/null | grep -aiE "DEBUG|libc|AndroidRuntime|Fatal signal|fifaworld" | tail -25 > logcat0.txt || true
 cat logcat0.txt >> /tmp/notes.txt
 sleep 18
 PID30=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
@@ -147,7 +147,7 @@ print('::notice title=SUMMARY::%s' % summ[:900])
 try:
     d=open('shot.raw','rb').read()
     w,h,f=struct.unpack('<3I',d[:12]); pix=d[12:]
-    TW=120; sc=max(1,w//TW)
+    TW=100; sc=max(1,w//TW)
     rows=[]
     for y in range(0,h,sc):
         base=y*w
@@ -163,7 +163,7 @@ try:
     b=base64.b64encode(png).decode()
     print('PNG_LEN=%d B64_LEN=%d' % (len(png),len(b)))
     step=3200
-    for i in range(0,len(b),step):
+    for i in range(0,min(len(b),6*step),step):
         print('::notice title=IMGJ%d::%s' % (i//step+1,b[i:i+step]))
 except Exception as e:
     print('::notice title=SHOT_ERR::%s' % e)
