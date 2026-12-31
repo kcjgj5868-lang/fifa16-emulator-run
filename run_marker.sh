@@ -50,8 +50,6 @@ for p in /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/
 done
 for f in platform.ini product.ini ; do timeout 300 adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true ; done
 timeout 120 adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
-echo "=== ini on device ==="
-timeout 120 adb shell 'ls -l /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini 2>&1; md5sum /sdcard/Android/data/com.ea.gp.fifaworld/user.ini 2>&1' | tr -d '\r' | tee ini_check.txt
 echo "=== install ==="
 timeout 120 adb uninstall com.ea.gp.fifaworld || true
 timeout 300 adb install -r app.apk 2>&1 | tee install.txt
@@ -73,19 +71,19 @@ for line in open('maps.txt'):
     p=line.split()
     if len(p)<5: continue
     a,b=p[0].split('-')
-    path=p[5] if len(p)>5 else ''
-    rows.append((int(a,16),int(b,16),p[1],path))
-sel=[]; tot=0
+    rows.append((int(a,16),int(b,16),p[1],p[5] if len(p)>5 else ''))
+sel=[]
 for s,e,perm,path in rows:
-    if 'libfifa.so' in path: kind='lib'
-    elif perm=='rw-p' and (path=='' or path.startswith('[')): kind='heap'
-    elif 'fifaworld' in path: kind='app'
-    else: continue
-    if tot>420*1024*1024: continue
-    sel.append((s,e,kind)); tot+=e-s
+    if 'libfifa.so' in path: sel.append((s,e,'lib'))
+for s,e,perm,path in rows:
+    if perm=='rw-p' and (path=='' or path.startswith('[')): sel.append((s,e,'heap'))
+tot=0; keep=[]
+for s,e,k in sel:
+    if tot>620*1024*1024: break
+    keep.append((s,e,k)); tot+=e-s
 with open('ranges.txt','w') as f:
-    for s,e,kind in sel: f.write('%x %x %s\n' % (s,e,kind))
-print('planned ranges', len(sel), 'bytes', tot)
+    for s,e,kind in keep: f.write('%x %x %s\n' % (s,e,kind))
+print('planned ranges', len(keep), 'bytes', tot)
 PY
   while read -r S E KIND; do
     SKIP=$(( 0x$S / 4096 )); CNT=$(( (0x$E - 0x$S) / 4096 ))
@@ -97,14 +95,6 @@ PY
     echo "::notice title=$title::$(echo "$msg" | cut -c1-180)"
   done
 fi
-echo "=== engine log ==="
-timeout 120 adb shell 'ls -l /sdcard/Android/data/com.ea.gp.fifaworld/ 2>&1; ls -l /sdcard/Android/data/com.ea.gp.fifaworld/files 2>&1' | tr -d '\r' | head -30
-timeout 180 adb shell 'for f in /sdcard/Android/data/com.ea.gp.fifaworld/*.log /sdcard/Android/data/com.ea.gp.fifaworld/files/*.log /sdcard/Android/data/com.ea.gp.fifaworld/files/*/*.log; do [ -f "$f" ] && echo "LOGFILE $f $(wc -c < "$f")"; done' 2>/dev/null | tr -d '\r' | head -20 | while read -r _ F SZ; do
-  echo "::notice title=LOGFOUND::$F size=$SZ"
-done
-timeout 180 adb shell 'grep -aiE "directip|direct ip|direct_ip" /sdcard/Android/data/com.ea.gp.fifaworld/*.log /sdcard/Android/data/com.ea.gp.fifaworld/files/*.log 2>/dev/null | head -12' | tr -d '\r' | cut -c1-170 | while IFS= read -r L; do
-  echo "::notice title=LOG_DIP::$L"
-done
 echo "RESULT=$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
 echo "::notice title=MARKER_RESULT::$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
 exit "$FAIL"

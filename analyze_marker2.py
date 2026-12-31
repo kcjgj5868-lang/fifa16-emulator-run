@@ -1,7 +1,5 @@
-import struct, sys, os
-M1=b'ZQ7MARKERZQ7'   # DIRECTIP_HOST value
-M2=b'ZQ7CTRLZQ7'     # LOGGING FILENAME value (control: ini definitely parsed)
-KEY=b'DIRECTIP_HOST' # the key name itself (lives in libfifa rodata)
+import struct, os
+M1=b'ZQ7MARKERZQ7'; M2=b'ZQ7CTRLZQ7'; KEY=b'DIRECTIP_HOST'; KP=b'DIRECTIP_PORT'
 rows=[]
 for line in open('maps.txt'):
     p=line.split()
@@ -26,27 +24,31 @@ def scan(pat):
             if j<0: break
             out.append(st+j); i=j+1
     return out
-c1=scan(M1); c2=scan(M2); c3=scan(KEY)
-print('ANNO|CTRL_MARKER|%d occ %s' % (len(c2),' '.join(hex(x) for x in c2[:5])))
-print('ANNO|DIP_MARKER|%d occ %s' % (len(c1),' '.join(hex(x) for x in c1[:5])))
-print('ANNO|KEYNAME|%d occ %s' % (len(c3),' '.join(hex(x) for x in c3[:5])))
-if c2 and not c1:
-    print('ANNO|VERDICT|ini IS read (control present), DIRECTIP_HOST value NOT read')
-elif c1:
-    print('ANNO|VERDICT|DIRECTIP_HOST value present in memory')
-else:
-    print('ANNO|VERDICT|control marker also absent - user.ini not parsed at this path')
-def where(a):
-    for s,e,perm,path in rows:
-        if s<=a<e: return '%s %s' % (perm, path or '[anon]')
-    return '?'
-for tag,lst in (('REF_CTRL',c2),('REF_DIP',c1)):
-    if not lst: continue
-    tgt=lst[0]; pat=struct.pack('<I',tgt); refs=[]
+c1=scan(M1); c2=scan(M2); c3=scan(KEY); c4=scan(KP)
+print('ANNO|DIP_MARKER|%d occ %s' % (len(c1),' '.join(hex(x) for x in c1[:4])))
+print('ANNO|CTRL_MARKER|%d occ %s' % (len(c2),' '.join(hex(x) for x in c2[:4])))
+print('ANNO|KEYNAMES|DIRECTIP_HOST=%d DIRECTIP_PORT=%d' % (len(c3),len(c4)))
+def seg(a,before,after):
     for st,d in ranges:
-        i=0
-        while True:
-            j=d.find(pat,i)
-            if j<0: break
-            refs.append(st+j); i=j+1
-    print('ANNO|%s|%d ptrs to 0x%x: %s' % (tag,len(refs),tgt,' '.join('%s@%s'%(hex(r),where(r)) for r in refs[:5])))
+        if st<=a<st+len(d):
+            off=a-st; s=max(0,off-before); e=min(len(d),off+after)
+            return st+s, d[s:e]
+    return None,None
+if c1:
+    a=c1[0]
+    base,data=seg(a,0x120,0x1e0)
+    if data is not None:
+        for i in range(0,len(data),32):
+            ch=data[i:i+32]
+            txt=''.join(chr(c) if 32<=c<127 else '.' for c in ch)
+            print('ANNO|WIN_%03x|%s' % (base+i-0x120, txt))
+    lo,hi=a-0x400,a+0x400
+    refs=[]
+    for st,d in ranges:
+        for off in range(0,len(d)-4,4):
+            v=struct.unpack_from('<I',d,off)[0]
+            if lo<=v<=hi: refs.append((st+off,v))
+    print('ANNO|INREFS|%d refs into node window: %s' % (len(refs),' '.join('%s->%s'%(hex(r),hex(v)) for r,v in refs[:8])))
+    print('ANNO|VERDICT|DIRECTIP_HOST value in memory at 0x%x' % a)
+else:
+    print('ANNO|VERDICT|marker absent again')
