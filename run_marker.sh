@@ -119,6 +119,8 @@ sleep 2
 echo "=== launch ==="
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa 2>&1 | tr -d '\r' | tee -a /tmp/notes.txt || true
+sleep 25
+timeout 120 adb shell "dumpsys meminfo com.ea.gp.fifaworld 2>/dev/null | head -12" | tr -d '\r' | tr '\n' ' ' | cut -c1-200 >> /tmp/notes.txt || true
 sleep 10
 note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
 PIDX=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
@@ -146,8 +148,12 @@ python3 - <<'PYOUT'
 import base64,os,struct,zlib
 lst=open('listener.log').read().strip().split('\n') if os.path.exists('listener.log') else ['NO_LOG']
 notes=[l for l in open('/tmp/notes.txt').read().strip().split('\n') if l]
-crash=open('crash.txt').read().strip().replace('|','/').replace('\n',' ; ')[:600] if os.path.exists('crash.txt') else ''
-summ='CRASH: '+crash+' || '+' | '.join(notes+lst)
+crash=open('crash.txt').read().strip().replace('|','/').replace('\n',' ; ')[:420] if os.path.exists('crash.txt') else ''
+key=[]
+for l in notes:
+    for tok in l.split(' '):
+        if tok.startswith(('PID10=','PID30=','PID90=','NAVPATCH=','PATCHBYTES=','LIBPATH=')): key.append(tok)
+summ=' '.join(key)+' || ACC='+(lst[0][:60] if lst else 'NA')+' || '+crash
 print('::notice title=SUMMARY::%s' % summ[:900])
 try:
     d=open('shot.raw','rb').read()
