@@ -1,6 +1,8 @@
 #!/bin/bash
 set -u
-FAIL=0
+NOTE=/tmp/notes.txt
+: > $NOTE
+note(){ echo "$1" >> $NOTE; }
 echo "=== abilist ==="
 timeout 120 adb shell getprop ro.product.cpu.abilist | tr -d '\r' | tee abilist.txt
 grep -q armeabi-v7a abilist.txt || { echo SKIP; exit 0; }
@@ -45,40 +47,45 @@ for p in /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/
 done
 for f in platform.ini product.ini ; do timeout 300 adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true ; done
 timeout 120 adb shell 'chmod -R 777 /sdcard/Android/data/com.ea.gp.fifaworld' || true
-echo "=== install ==="
-timeout 120 adb uninstall com.ea.gp.fifaworld || true
-timeout 300 adb install -r app.apk 2>&1 | tee install.txt
-grep -q Success install.txt && echo INSTALL=SUCCESS || { echo INSTALL=FAILED; FAIL=1; }
-timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
-timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
-echo "=== patch libfifa ==="
+echo "=== patch lib on host ==="
 rm -rf apklib; mkdir -p apklib
-unzip -o -q app.apk 'lib/armeabi-v7a/libfifa.so' -d apklib || echo "UNZIP_FAIL"
-ls -l apklib/lib/armeabi-v7a/libfifa.so || true
-python3 - <<'PY'
-import struct,sys
+unzip -o -q app.apk 'lib/armeabi-v7a/libfifa.so' -d apklib && note "UNZIP=OK" || note "UNZIP=FAIL"
+python3 - <<'PY' | tee patch_host.txt
+import struct
 p='apklib/lib/armeabi-v7a/libfifa.so'
 d=bytearray(open(p,'rb').read())
 A=0x19f3a8c; C=0x1f1f1c8
-print('orig@A', d[A:A+4].hex())
+print('orig_at_A=%s' % d[A:A+4].hex())
 bl=0xEB000000 | (((C-(A+8))>>2)&0xFFFFFF)
 d[A:A+4]=struct.pack('<I',bl)
-cave=struct.pack('<I',0xE28F1000)+struct.pack('<I',0xE12FFF1E)+bytes([2,0,0x70,0x62,10,0,2,2,0,0,0,0,0,0,0,0])
-d[C:C+24]=cave
+d[C:C+24]=struct.pack('<I',0xE28F1000)+struct.pack('<I',0xE12FFF1E)+bytes([2,0,0x70,0x62,10,0,2,2,0,0,0,0,0,0,0,0])
 open(p,'wb').write(bytes(d))
-print('patched bl=0x%08X at 0x%x, cave at 0x%x' % (bl,A,C))
+print('patched_bl=0x%08X at=0x%x cave=0x%x' % (bl,A,C))
 PY
-LIBPATH=$(timeout 120 adb shell "ls /data/app/*/com.ea.gp.fifaworld*/lib/arm/libfifa.so 2>/dev/null" | tr -d '\r' | head -1)
-echo "LIBPATH=$LIBPATH"
-timeout 120 adb shell "mount -o rw,remount /data 2>/dev/null" || true
-timeout 120 adb remount || true
+grep -q 'patched_bl' patch_host.txt && note "HOST_PATCH=OK" || note "HOST_PATCH=FAIL"
+echo "=== build patched apk (always) ==="
+rm -rf apkpatch; mkdir -p apkpatch
+unzip -o -q app.apk -d apkpatch
+cp apklib/lib/armeabi-v7a/libfifa.so apkpatch/lib/armeabi-v7a/libfifa.so
+( cd apkpatch && zip -q -r -X ../app_patched.apk . )
+ls -l app_patched.apk | tee apk_size.txt
+[ -f ~/.android/debug.keystore ] || keytool -genkey -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner 2>/dev/null | tail -1)
+ZIPALIGN=$(ls $ANDROID_HOME/build-tools/*/zipalign 2>/dev/null | tail -1)
+echo "APKSIGNER=$APKSIGNER ZIPALIGN=$ZIPALIGN"
+if [ -n "$ZIPALIGN" ]; then $ZIPALIGN -f -p 4 app_patched.apk app_aligned.apk >/dev/null 2>&1 && mv app_aligned.apk app_patched.apk; fi
+if [ -n "$APKSIGNER" ]; then $APKSIGNER sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android app_patched.apk 2>&1 | tail -2; note "SIGNED=YES"; else note "SIGNED=NO"; fi
+echo "=== install ==="
+timeout 120 adb uninstall com.ea.gp.fifaworld || true
+timeout 300 adb install -r app_patched.apk 2>&1 | tee install.txt
+grep -q Success install.txt && { echo INSTALL=SUCCESS; note "INSTALL=PATCHED_OK"; } || { echo INSTALL=FAILED; note "INSTALL=PATCHED_FAIL"; FAIL=1; }
+timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
+timeout 120 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+LIBPATH=$(timeout 120 adb shell "find /data/app -name libfifa.so 2>/dev/null" | tr -d '\r' | head -1)
+note "LIBPATH=$LIBPATH"
 if [ -n "$LIBPATH" ]; then
-  timeout 120 adb shell "cp $LIBPATH /data/local/tmp/libfifa.orig" || true
-  timeout 300 adb push apklib/lib/armeabi-v7a/libfifa.so "$LIBPATH" || echo PUSH_LIB_FAIL
-  timeout 120 adb shell "chmod 644 $LIBPATH; chown root:root $LIBPATH" || true
-  timeout 120 adb shell "dd if=$LIBPATH bs=1 skip=$((0x19f3a8c)) count=4 2>/dev/null | od -An -tx1" | tr -d '\r' | tee patch_verify.txt
-else
-  echo "NO_LIB_PATH"; FAIL=1
+  timeout 120 adb shell "dd if=$LIBPATH bs=1 skip=$((0x19f3a8c)) count=4 2>/dev/null | od -An -tx1" | tr -d '\r' | tr -s ' ' > patch_verify.txt
+  note "PATCHBYTES=$(cat patch_verify.txt)"
 fi
 echo "=== listener ==="
 python3 - <<'PY' > listener.log 2>&1 &
@@ -103,37 +110,29 @@ except Exception as e:
 PY
 sleep 2
 echo "=== launch ==="
+timeout 120 adb shell wm size 360x640 || true
+timeout 120 adb shell wm density 160 || true
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 sleep 60
 timeout 180 adb exec-out screencap -p > shot.png || true
 ls -l shot.png
 PID=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
-echo "PID=$PID"
-echo "--- listener ---"
-cat listener.log
-grep -q ACCEPT listener.log && echo "::notice title=LISTENER::ACCEPT" || echo "::notice title=LISTENER::NOACCEPT"
-awk '/^BYTES/{print "::notice title=BYTES::"$2}' listener.log
-awk '/^HEX/{print "::notice title=HEX64::"$2}' listener.log
-awk '/^ACCEPT/{print "::notice title=PEER::"$2}' listener.log
-echo "::notice title=PATCHBYTES::$(cat patch_verify.txt 2>/dev/null | tr -s ' ')"
-echo "::notice title=LIBPATH::$LIBPATH"
-echo "=== netstat ==="
-timeout 120 adb shell "cat /proc/net/tcp" | tr -d '\r' | head -12
-echo "=== logcat grep ==="
-timeout 120 adb logcat -d 2>/dev/null | grep -aiE "direct.?ip|connect|socket|victory" | tail -12
-echo "=== screenshot b64 ==="
+note "PID=$PID"
+cat listener.log >> $NOTE
+echo "--- listener ---"; cat listener.log
+echo "--- notes ---"; cat $NOTE
 python3 - <<'PY'
 import base64,os
+n=open('/tmp/notes.txt').read()
+print('::notice title=SUMMARY::%s' % n.replace('\n',' | ')[:900])
 try:
-    from PIL import Image
-    im=Image.open('shot.png').convert('RGB'); im.thumbnail((480,480)); im.save('shot.jpg',quality=55)
-    b=base64.b64encode(open('shot.jpg','rb').read()).decode()
-    print('::notice title=SHOT_B64::'+b)
+    b=base64.b64encode(open('shot.png','rb').read()).decode()
+    print('SHOTLEN=%d' % len(b))
+    half=(len(b)+1)//2
+    print('::notice title=SHOT1::'+b[:half])
+    print('::notice title=SHOT2::'+b[half:])
 except Exception as e:
-    sz=os.path.getsize('shot.png') if os.path.exists('shot.png') else -1
-    print('::notice title=SHOT_ERR::%s size=%d' % (e,sz))
+    print('::notice title=SHOT_ERR::%s' % e)
 PY
-echo "RESULT=$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
-echo "::notice title=RUN_RESULT::$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
 exit 0
