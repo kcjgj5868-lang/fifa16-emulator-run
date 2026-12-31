@@ -91,7 +91,7 @@ echo "=== listener ==="
 python3 - <<'PY' > listener.log 2>&1 &
 import socket,binascii
 s=socket.socket(); s.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
-s.bind(('0.0.0.0',25200)); s.listen(4); s.settimeout(170)
+s.bind(('0.0.0.0',25200)); s.listen(4); s.settimeout(150)
 try:
     c,a=s.accept(); print('ACCEPT %s' % (a,),flush=True)
     c.settimeout(15); data=b''
@@ -108,9 +108,10 @@ try:
 except Exception as e:
     print('NOACCEPT %s' % e,flush=True)
 PY
+LPID=$!
 sleep 2
 echo "=== launch ==="
-timeout 120 adb shell wm size 360x640 || true
+timeout 120 adb shell wm size 240x426 || true
 timeout 120 adb shell wm density 160 || true
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
@@ -120,37 +121,28 @@ ls -l shot_a.png
 sleep 50
 timeout 180 adb exec-out screencap -p > shot.png || true
 ls -l shot.png
-timeout 120 adb logcat -d 2>/dev/null | grep -aiE "starthalf|direct.?ip|match|connect" | tail -8 >> /tmp/notes.txt || true
+timeout 120 adb logcat -d 2>/dev/null | grep -aiE "starthalf|direct.?ip|match|connect" | tail -6 > logcat_grep.txt || true
 PID=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 note "PID=$PID"
 cat listener.log >> $NOTE
-echo "--- listener ---"; cat listener.log
+echo "--- listener (waiting for timeout) ---"; wait $LPID 2>/dev/null || true; cat listener.log
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
 import base64,os
-notes=open('/tmp/notes.txt').read().strip().split('\n')
 lst=open('listener.log').read().strip().split('\n') if os.path.exists('listener.log') else ['NO_LOG']
-order=[]
-for l in lst:
-    if l.startswith(('ACCEPT','NOACCEPT','BYTES','HEX','RECV')): order.append(l[:200])
-for l in notes: order.append(l[:300])
-summ=' | '.join(order)
+notes=[l for l in open('/tmp/notes.txt').read().strip().split('\n') if l]
+grep=open('logcat_grep.txt').read().strip().replace('|','/')[:200] if os.path.exists('logcat_grep.txt') else ''
+summ=' | '.join(lst+notes+['LC='+grep])
 print('::notice title=SUMMARY::%s' % summ[:900])
-try:
-    b=base64.b64encode(open('shot.png','rb').read()).decode()
-except Exception as e:
-    b=''
-    print('::notice title=SHOT_ERR::%s' % e)
-try:
-    ba=base64.b64encode(open('shot_a.png','rb').read()).decode()
-except Exception:
-    ba=''
-print('IMGB64LEN=%d' % len(b))
-with open(os.environ.get('GITHUB_STEP_SUMMARY','/tmp/summary.md'),'a') as f:
-    f.write('## NET TEST\n\n')
-    f.write(summ.replace('|','/')+'\n\n')
-    f.write('IMG_B64_LEN=%d IMG_A_B64_LEN=%d\n\n' % (len(b),len(ba)))
-    f.write('```\n'+b+'\n```\n\n')
-    f.write('```\n'+ba+'\n```\n')
+for name,tag in (('shot.png','B'),('shot_a.png','A')):
+    try:
+        b=base64.b64encode(open(name,'rb').read()).decode()
+    except Exception:
+        continue
+    print('IMG_%s_LEN=%d' % (tag,len(b)))
+    n=4; step=(len(b)+n-1)//n
+    for i in range(n):
+        part=b[i*step:(i+1)*step]
+        if part: print('::notice title=IMG%s%d::%s' % (tag,i+1,part))
 PYOUT
 exit 0
