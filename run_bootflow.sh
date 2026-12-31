@@ -2,7 +2,7 @@
 # console: one file, one path, one replacement.
 # Replaces ONLY data\ux\main\Root.lua inside the shipped OBB, proves the
 # archive tree is identical to the original except that single entry, then boots the game.
-# Root_p1 shows the debug console at boot and runs "onln" to print its command list.
+# Root_p2 shows the debug console at boot and runs "onln" to print its command list.
 set -u
 FAIL=0
 fail() { echo "FAIL: $*"; FAIL=1; }
@@ -72,12 +72,12 @@ timeout 300 adb pull "$OBB" pulled.obb || fail "pull failed"
 md5sum pulled.obb | tee obb_pulled_md5.txt
 
 echo "=== payload ==="
-base64 -d Root_p1.luac.b64 > Root_p1.luac || fail "decode failed"
-md5sum Root_p1.luac | tee payload_md5.txt
-stat -c%s Root_p1.luac | tee payload_size.txt
+base64 -d Root_p2.luac.b64 > Root_p2.luac || fail "decode failed"
+md5sum Root_p2.luac | tee payload_md5.txt
+stat -c%s Root_p2.luac | tee payload_size.txt
 python3 big4.py cat pulled.obb "$ROOTPATH" > Root_orig.luac || fail "extract orig failed"
 stat -c%s Root_orig.luac | tee orig_size.txt
-cmp -s Root_orig.luac Root_p1.luac && echo "SAME_AS_ORIG=YES" || echo "SAME_AS_ORIG=NO"
+cmp -s Root_orig.luac Root_p2.luac && echo "SAME_AS_ORIG=YES" || echo "SAME_AS_ORIG=NO"
 
 echo "=== tree check helper ==="
 cat > tree_check.py <<'PY'
@@ -122,10 +122,10 @@ ROOT_N=$(grep -o 'TREE_ROOT_ENTRIES=[0-9]*' tree_orig.txt | cut -d= -f2)
 if [ "${ROOT_N:-0}" != "1" ]; then fail "BootFlow.lua appears ${ROOT_N:-0} times in the archive, expected exactly 1"; fi
 
 echo "=== rebuild: BootFlow only ==="
-python3 big4.py rebuild pulled.obb rebuiltB.obb --preserve-slack --replace "$ROOTPATH=Root_p1.luac" | tee rebuildB.txt || fail "rebuild failed"
+python3 big4.py rebuild pulled.obb rebuiltB.obb --preserve-slack --replace "$ROOTPATH=Root_p2.luac" | tee rebuildB.txt || fail "rebuild failed"
 python3 big4.py verify rebuiltB.obb | tee verifyB.txt || fail "verify failed"
 python3 big4.py cat rebuiltB.obb "$ROOTPATH" > chk_root.luac || fail "check BootFlow failed"
-cmp -s chk_root.luac Root_p1.luac && echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt || { echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "replacement mismatch"; }
+cmp -s chk_root.luac Root_p2.luac && echo "REPLACEMENT_OK=YES" | tee replacement_ok.txt || { echo "REPLACEMENT_OK=NO" | tee replacement_ok.txt; fail "replacement mismatch"; }
 echo "=== tree compare: original vs rebuilt ==="
 python3 tree_check.py pulled.obb rebuiltB.obb | tee tree_compare.txt
 grep -q 'TREE_RESULT=PASS' tree_compare.txt || fail "tree compare failed"
@@ -159,6 +159,10 @@ if [ "${WW:-0}" -ge 100 ] && [ "${HH:-0}" -ge 100 ]; then W=$WW; H=$HH; fi
 echo "screen=${W}x${H}" | tee screen.txt
 echo "HB_T40=$(date -u +%H:%M:%S)"; shot_take "t40"
 sleep 30
+timeout 120 adb shell input text "onln" || true
+sleep 2
+timeout 120 adb shell input keyevent 66 || true
+sleep 3
 echo "HB_T70=$(date -u +%H:%M:%S)"; shot_take "t70"
 sleep 30
 echo "HB_T100=$(date -u +%H:%M:%S)"; shot_take "t100"
@@ -173,6 +177,8 @@ echo "=== markers ==="
 grep -o 'user.ini nKeys\[[0-9]*\]' logcat_dump.txt | head -1 | tee ini.txt || true
 echo "STARTHALF=$(grep -c 'StartHalf' logcat_dump.txt)" | tee starthalf.txt
 echo "BOOTFLOW_LOGGED=$(grep -c -a 'BootFlow' logcat_dump.txt)" | tee bootflow_logged.txt
+echo "=== console probes ==="
+grep -a -i -E 'onln|usage:|DebugConsole|console' logcat_dump.txt | head -40 | tee console_probe.txt || true
 echo "=== lua errors ==="
 grep -a -i -E 'Lua error|bad header|unexpected symbol|attempt to (index|call)' logcat_dump.txt | head -10 | tee lua_errors.txt || true
 echo "=== crash scan ==="
