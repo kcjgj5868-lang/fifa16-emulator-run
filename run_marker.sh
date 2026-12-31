@@ -18,8 +18,9 @@ tar -xf pack.tar -C data_only data || true
 OBBF=$(ls obb_only/obb/*.obb | head -1)
 echo "OBBF=$OBBF"
 NAVMODE=${NAVMODE:-both} python3 patch_nav.py "$OBBF" 2>&1 | tee navpatch.txt
-grep -q 'DONE ok1=True ok2=True' navpatch.txt && note "NAVPATCH=OK" || note "NAVPATCH=FAIL"
+grep -qE 'DONE ok1=(True|False) ok2=(True|False)' navpatch.txt && note "NAVPATCH=$(grep -oE 'ok1=[A-Za-z]+ ok2=[A-Za-z]+' navpatch.txt)" || note "NAVPATCH=FAIL"
 timeout 400 adb push "$OBBF" /sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb || true
+timeout 120 adb shell "ls -l /sdcard/Android/obb/com.ea.gp.fifaworld/" | tr -d '\r' >> /tmp/notes.txt || true
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
 rm -rf obb_only data_only
 cat > user_marker.ini <<'INI'
@@ -117,8 +118,12 @@ LPID=$!
 sleep 2
 echo "=== launch ==="
 timeout 120 adb logcat -c || true
-timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
-sleep 30
+timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa 2>&1 | tr -d '\r' | tee -a /tmp/notes.txt || true
+sleep 12
+note "PID12=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
+timeout 120 adb logcat -d 2>/dev/null | grep -aiE "fifaworld|fifa|DEBUG|libc|FATAL" | tail -8 > logcat0.txt || true
+cat logcat0.txt >> /tmp/notes.txt
+sleep 18
 PID30=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 note "PID30=$PID30"
 timeout 180 adb exec-out screencap > shot.raw || true
@@ -142,7 +147,7 @@ print('::notice title=SUMMARY::%s' % summ[:900])
 try:
     d=open('shot.raw','rb').read()
     w,h,f=struct.unpack('<3I',d[:12]); pix=d[12:]
-    TW=160; sc=max(1,w//TW)
+    TW=120; sc=max(1,w//TW)
     rows=[]
     for y in range(0,h,sc):
         base=y*w
@@ -154,10 +159,10 @@ try:
     raw=b''.join(rows)
     def ch(t,data):
         return struct.pack('>I',len(data))+t+data+struct.pack('>I',zlib.crc32(t+data)&0xffffffff)
-    png=b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',len(rows[0])-1,len(rows),8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw,9))+ch(b'IEND',b'')
+    png=b'\x89PNG\r\n\x1a\n'+ch(b'IHDR',struct.pack('>IIBBBBB',(len(rows[0])-1)//3,len(rows),8,2,0,0,0))+ch(b'IDAT',zlib.compress(raw,9))+ch(b'IEND',b'')
     b=base64.b64encode(png).decode()
     print('PNG_LEN=%d B64_LEN=%d' % (len(png),len(b)))
-    step=3400
+    step=3200
     for i in range(0,len(b),step):
         print('::notice title=IMGJ%d::%s' % (i//step+1,b[i:i+step]))
 except Exception as e:
