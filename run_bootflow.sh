@@ -185,6 +185,7 @@ echo "=== crash scan ==="
 grep -a -i -E 'FATAL|beginning of crash|has died|Force finishing|AndroidRuntime|signal 11|SIGSEGV|ANR in' logcat_dump.txt | head -10 | cut -c1-200 | tee crash.txt || true
 
 echo "=== SUMMARY ==="
+emit() { echo "::notice title=$1::$2"; }
 echo "OBB_ORIG=$(awk '{print $1}' obb_device_orig.txt)"
 echo "OBB_NEW=$(awk '{print $1}' obb_device_new.txt)"
 echo "PAYLOAD=$(cat payload_md5.txt) size=$(cat payload_size.txt) orig_size=$(cat orig_size.txt)"
@@ -193,4 +194,8 @@ echo "TREE=$(grep -E 'TREE_ORIG_ENTRIES|TREE_NEW_ENTRIES|TREE_SAME_ORDER_AND_NAM
 echo "VERIFY=$(grep -o 'ok=[A-Za-z]*' verifyB.txt)"
 echo "STARTHALF=$(cat starthalf.txt) BOOTFLOW_LOGGED=$(cat bootflow_logged.txt)"
 echo "RESULT=$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
+emit FIFA_TREE "$(grep -E 'TREE_ORIG_ENTRIES|TREE_NEW_ENTRIES|TREE_SAME_ORDER_AND_NAMES|TREE_DIFF_COUNT|TREE_RESULT' tree_compare.txt | tr '\n' ' ')"
+emit FIFA_STATE "STARTHALF=$(cat starthalf.txt) REPL=$(cat replacement_ok.txt)"
+if [ -s console_probe.txt ]; then while IFS= read -r l; do emit FIFA_CONSOLE "$(echo "$l" | cut -c1-180)"; done < console_probe.txt; fi
+emit FIFA_RESULT "$([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
 exit "$FAIL"
