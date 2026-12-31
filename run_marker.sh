@@ -125,7 +125,8 @@ sleep 10
 note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
 PIDX=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 timeout 120 adb logcat -d --pid=$PIDX -v brief 2>/dev/null | tail -60 > crash.txt || true
-timeout 120 adb logcat -b crash -d 2>/dev/null | tail -20 >> crash.txt || true
+timeout 120 adb logcat -d 2>/dev/null | grep -aE "#0[0-9] pc|backtrace|libfifa|signal 11|Cause:" | tail -25 >> crash.txt || true
+timeout 120 adb logcat -b crash -d 2>/dev/null | tail -10 >> crash.txt || true
 ls -l /sdcard/Android/data/com.ea.gp.fifaworld/*.log 2>/dev/null | head -3 >> crash.txt || true
 timeout 120 adb logcat -d 2>/dev/null | grep -aE "Fatal signal|DEBUG   |backtrace|#0[0-9] |libfifa|SIGSEGV|Abort message" | tail -20 >> crash.txt || true
 wc -l crash.txt
@@ -148,7 +149,7 @@ python3 - <<'PYOUT'
 import base64,os,struct,zlib
 lst=open('listener.log').read().strip().split('\n') if os.path.exists('listener.log') else ['NO_LOG']
 notes=[l for l in open('/tmp/notes.txt').read().strip().split('\n') if l]
-crash=open('crash.txt').read().strip().replace('|','/').replace('\n',' ; ')[:420] if os.path.exists('crash.txt') else ''
+crash=open('crash.txt').read().strip().replace('|','/').replace('\n',' ; ')[:700] if os.path.exists('crash.txt') else ''
 key=[]
 for l in notes:
     for tok in l.split(' '):
