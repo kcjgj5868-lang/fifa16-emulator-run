@@ -127,16 +127,23 @@ sleep 2
 echo "=== launch ==="
 timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa 2>&1 | tr -d '\r' | tee -a /tmp/notes.txt || true
-sleep 25
+sleep 18
 timeout 120 adb shell "dumpsys meminfo com.ea.gp.fifaworld 2>/dev/null | head -12" | tr -d '\r' | tr '\n' ' ' | cut -c1-200 >> /tmp/notes.txt || true
 sleep 10
 note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
+timeout 180 adb exec-out screencap > shot0.raw || true
+ls -l shot0.raw >> /tmp/notes.txt || true
+timeout 120 adb shell "dumpsys window 2>/dev/null | grep -m1 mCurrentFocus" | tr -d '\r' >> /tmp/notes.txt || true
 PIDX=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
 timeout 120 adb logcat -d --pid=$PIDX -v brief 2>/dev/null | tail -60 > crash.txt || true
 timeout 180 adb shell "dumpsys dropbox --print SYSTEM_TOMBSTONE 2>/dev/null | tail -200" | tr -d '\r' > tomb.txt || true
 grep -aE "libfifa|pc [0-9a-f]{8}|signal 11|Cause|abort" tomb.txt | tail -25 >> crash.txt || true
 timeout 120 adb logcat -d 2>/dev/null | grep -aE "wrap_printf|wrap_puts|Blaze|Victory|matchmak" | tail -12 >> crash.txt || true
 timeout 120 adb logcat -b crash -d 2>/dev/null | tail -10 >> crash.txt || true
+GLOG=$(timeout 120 adb shell "ls /sdcard/Android/data/com.ea.gp.fifaworld/*.log 2>/dev/null | head -1" | tr -d '\r')
+note "GLOG=$GLOG"
+if [ -n "$GLOG" ]; then timeout 120 adb shell "tail -12 $GLOG" | tr -d '\r' > gamelog.txt || true; fi
+ls -l gamelog.txt >> /tmp/notes.txt || true
 ls -l /sdcard/Android/data/com.ea.gp.fifaworld/*.log 2>/dev/null | head -3 >> crash.txt || true
 timeout 120 adb logcat -d 2>/dev/null | grep -aE "Fatal signal|DEBUG   |backtrace|#0[0-9] |libfifa|SIGSEGV|Abort message" | tail -20 >> crash.txt || true
 wc -l crash.txt
@@ -166,13 +173,14 @@ crash=open('crash.txt').read().strip().replace('|','/').replace('\n',' ; ')[:700
 key=[]
 for l in notes:
     for tok in l.split(' '):
-        if tok.startswith(('PID10=','PID30=','PID90=','NAVPATCH=','PATCHBYTES=','LIBPATH=')): key.append(tok)
-summ=' '.join(key)+' || ACC='+(lst[0][:60] if lst else 'NA')+' || '+crash
+        if tok.startswith(('PID10=','PID30=','PID90=','NAVPATCH=','PATCHBYTES=','GLOG=')): key.append(tok)
+gl=open('gamelog.txt').read().strip().replace('|','/').replace(chr(10),' ; ')[:380] if os.path.exists('gamelog.txt') else ''
+summ=' '.join(key)+' || ACC='+(lst[0][:40] if lst else 'NA')+' || GL='+gl+' || '+crash[:200]
 print('::notice title=SUMMARY::%s' % summ[:900])
 try:
-    d=open('shot.raw','rb').read()
+    d=open('shot0.raw','rb').read()
     w,h,f=struct.unpack('<3I',d[:12]); pix=d[12:]
-    TW=100; sc=max(1,w//TW)
+    TW=90; sc=max(1,w//TW)
     rows=[]
     for y in range(0,h,sc):
         base=y*w
@@ -188,7 +196,7 @@ try:
     b=base64.b64encode(png).decode()
     print('PNG_LEN=%d B64_LEN=%d' % (len(png),len(b)))
     step=3200
-    for i in range(0,min(len(b),6*step),step):
+    for i in range(0,min(len(b),12*step),step):
         print('::notice title=IMGJ%d::%s' % (i//step+1,b[i:i+step]))
 except Exception as e:
     print('::notice title=SHOT_ERR::%s' % e)
