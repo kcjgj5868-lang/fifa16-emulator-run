@@ -121,7 +121,9 @@ timeout 120 adb logcat -c || true
 timeout 120 adb shell am start -n com.ea.gp.fifaworld/.fifa 2>&1 | tr -d '\r' | tee -a /tmp/notes.txt || true
 sleep 10
 note "PID10=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')"
-timeout 120 adb logcat -d 2>/dev/null | grep -aE "Fatal signal|DEBUG   |backtrace|#0[0-9] |libfifa|SIGSEGV|Abort message" | tail -30 > logcat0.txt || true
+timeout 120 adb logcat -b crash -d 2>/dev/null | tail -40 > crash.txt || true
+timeout 120 adb logcat -d 2>/dev/null | grep -aE "Fatal signal|DEBUG   |backtrace|#0[0-9] |libfifa|SIGSEGV|Abort message" | tail -20 >> crash.txt || true
+wc -l crash.txt
 cat logcat0.txt >> /tmp/notes.txt
 sleep 8
 PID30=$(timeout 120 adb shell pidof com.ea.gp.fifaworld | tr -d '\r')
@@ -141,8 +143,8 @@ python3 - <<'PYOUT'
 import base64,os,struct,zlib
 lst=open('listener.log').read().strip().split('\n') if os.path.exists('listener.log') else ['NO_LOG']
 notes=[l for l in open('/tmp/notes.txt').read().strip().split('\n') if l]
-g=open('logcat_grep.txt').read().strip().replace('|','/')[:300] if os.path.exists('logcat_grep.txt') else ''
-summ=' | '.join(lst+notes+['LC='+g])
+crash=open('crash.txt').read().strip().replace('|','/').replace('\n',' ; ')[:600] if os.path.exists('crash.txt') else ''
+summ='CRASH: '+crash+' || '+' | '.join(notes+lst)
 print('::notice title=SUMMARY::%s' % summ[:900])
 try:
     d=open('shot.raw','rb').read()
