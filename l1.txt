@@ -1,25 +1,25 @@
-01-01 19:15:55.603  5615  5663 I wrap_printf: Mounting /storage/emulated/0/Android/data/com.ea.gp.fifaworld/Speech/audiodata_cmt.big
-01-01 19:15:55.693  5615  5663 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 13 lines
-01-01 19:15:55.835  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 9 lines
-01-01 19:15:55.983  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 44 lines
-01-01 19:15:56.026  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 4 lines
-01-01 19:15:56.120  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 6 lines
-01-01 19:15:56.239  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 7 lines
-01-01 19:15:56.297  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 8 lines
-01-01 19:15:56.502  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 17 lines
-01-01 19:15:56.549  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 36 lines
-01-01 19:15:56.610  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 9 lines
-01-01 19:15:57.132  5615  5615 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@2284117
-01-01 19:15:57.140  5615  5663 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 1 line
-01-01 19:15:54.633  2019  2391 W BackupManagerService: dataChanged but no participant pkg='com.ea.gp.fifaworld' uid=10085
-01-01 19:16:00.133  5615  5615 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@2284117
-01-01 19:16:03.133  5615  5615 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@2284117
-01-01 19:16:03.589  1977  1977 D SurfaceFlinger: duplicate layer name: changing SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa to SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa#1
-01-01 19:16:03.590  1977  1977 D SurfaceFlinger: duplicate layer name: changing Background for -SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa to Background for -SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa#1
-01-01 19:16:06.133  5615  5615 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@2284117
-01-01 19:16:06.735  5615  5685 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 5685 (Thread-21), pid 5615 (ea.gp.fifaworld)
-01-01 19:16:06.783  5826  5826 F DEBUG   : pid: 5615, tid: 5685, name: Thread-21  >>> com.ea.gp.fifaworld <<<
-01-01 19:16:06.783  5826  5826 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
-01-01 19:16:06.783  5826  5826 I crash_dump32: type=1400 audit(0.0:51): avc: denied { open } for path="/data/data/com.ea.gp.fifaworld/cache/oat/x86/natives_sec_blob732614802693147840.odex" dev="dm-1" ino=155806 scontext=u:r:crash_dump:s0:c512,c768 tcontext=u:object_r:app_data_file:s0:c512,c768 tclass=file permissive=1
-01-01 19:16:06.783  5826  5826 I crash_dump32: type=1400 audit(0.0:52): avc: denied { getattr } for path="/data/data/com.ea.gp.fifaworld/cache/oat/x86/natives_sec_blob732614802693147840.odex" dev="dm-1" ino=155806 scontext=u:r:crash_dump:s0:c512,c768 tcontext=u:object_r:app_data_file:s0:c512,c768 tclass=file permissive=1
-01-01 19:16:07.063  2019  5842 W ActivityManager:   Force finishing activity com.ea.gp.fifaworld/.fifa
+01-01 19:30:42.629  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:30:42.729  1938  1938 D SurfaceFlinger: duplicate layer name: changing SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa to SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa#1
+01-01 19:30:42.730  1938  1938 D SurfaceFlinger: duplicate layer name: changing Background for -SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa to Background for -SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa#1
+01-01 19:30:45.628  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:30:48.629  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:30:49.851  1977  5179 W BackupManagerService: dataChanged but no participant pkg='com.ea.gp.fifaworld' uid=10085
+01-01 19:30:51.634  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:30:54.635  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:30:57.635  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:00.635  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:03.636  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:06.636  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:09.636  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:12.637  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:15.637  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:18.636  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:21.636  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:24.637  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:27.637  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:30.638  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:33.638  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:36.638  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:39.638  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:42.638  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
+01-01 19:31:45.637  5844  5844 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@9a59c2e
