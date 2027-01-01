@@ -12,6 +12,9 @@ timeout 60 adb shell svc power stayon true || true
 mkdir -p obb_only data_only
 tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
+python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
+cat navcopy.txt
+note "NAVCOPY=$(tr '\n' '|' < navcopy.txt | cut -c1-200)"
 LF=data_only/data/data/ux/flows/mainflow/gamemodes/MainMenu/MainHub.lua
 python3 inject_hub.py $LF > inj.txt 2>&1 || true
 cat inj.txt
@@ -78,7 +81,7 @@ grep -i -E "INJECT|lua|mainflow|error" log.txt | tail -30 > l1.txt || true
 note "LOGHITS=$(tr '\n' '|' < l1.txt | cut -c1-700)"
 ls -l shot*.png
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt l1.txt pid1.txt inj.txt 2>/dev/null
+git add -A shot*.png log.txt l1.txt pid1.txt inj.txt navcopy.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
