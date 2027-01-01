@@ -1,30 +1,25 @@
-01-01 18:57:02.549  2631  2934 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:07.572  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:12.602  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:17.622  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:22.646  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:27.674  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:32.707  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:37.737  2631  2934 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:42.766  2631  2934 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:47.797  2631  2934 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:52.818  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:57:57.843  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:02.881  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:07.906  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:13.154  2631  2934 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:30.422  5849  5921 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 5921 (Thread-21), pid 5849 (ea.gp.fifaworld)
-01-01 18:58:30.470  5941  5941 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
-01-01 18:58:32.045  2631  3008 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:37.070  2631  3074 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:42.088  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:47.114  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:52.152  2631  3074 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:58:57.183  2631  3074 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:59:02.211  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:59:07.228  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:59:12.252  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:59:17.287  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:59:22.320  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:59:27.345  2631  2846 W ErrorProcessor: onFatalError, processing error from engine(4)
-01-01 18:59:32.381  2631  2823 W ErrorProcessor: onFatalError, processing error from engine(4)
+01-01 19:15:55.603  5615  5663 I wrap_printf: Mounting /storage/emulated/0/Android/data/com.ea.gp.fifaworld/Speech/audiodata_cmt.big
+01-01 19:15:55.693  5615  5663 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 13 lines
+01-01 19:15:55.835  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 9 lines
+01-01 19:15:55.983  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 44 lines
+01-01 19:15:56.026  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 4 lines
+01-01 19:15:56.120  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 6 lines
+01-01 19:15:56.239  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 7 lines
+01-01 19:15:56.297  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 8 lines
+01-01 19:15:56.502  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 17 lines
+01-01 19:15:56.549  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 36 lines
+01-01 19:15:56.610  5615  5675 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 9 lines
+01-01 19:15:57.132  5615  5615 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@2284117
+01-01 19:15:57.140  5615  5663 I chatty  : uid=10085(com.ea.gp.fifaworld) identical 1 line
+01-01 19:15:54.633  2019  2391 W BackupManagerService: dataChanged but no participant pkg='com.ea.gp.fifaworld' uid=10085
+01-01 19:16:00.133  5615  5615 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@2284117
+01-01 19:16:03.133  5615  5615 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@2284117
+01-01 19:16:03.589  1977  1977 D SurfaceFlinger: duplicate layer name: changing SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa to SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa#1
+01-01 19:16:03.590  1977  1977 D SurfaceFlinger: duplicate layer name: changing Background for -SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa to Background for -SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa#1
+01-01 19:16:06.133  5615  5615 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@2284117
+01-01 19:16:06.735  5615  5685 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 5685 (Thread-21), pid 5615 (ea.gp.fifaworld)
+01-01 19:16:06.783  5826  5826 F DEBUG   : pid: 5615, tid: 5685, name: Thread-21  >>> com.ea.gp.fifaworld <<<
+01-01 19:16:06.783  5826  5826 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0
+01-01 19:16:06.783  5826  5826 I crash_dump32: type=1400 audit(0.0:51): avc: denied { open } for path="/data/data/com.ea.gp.fifaworld/cache/oat/x86/natives_sec_blob732614802693147840.odex" dev="dm-1" ino=155806 scontext=u:r:crash_dump:s0:c512,c768 tcontext=u:object_r:app_data_file:s0:c512,c768 tclass=file permissive=1
+01-01 19:16:06.783  5826  5826 I crash_dump32: type=1400 audit(0.0:52): avc: denied { getattr } for path="/data/data/com.ea.gp.fifaworld/cache/oat/x86/natives_sec_blob732614802693147840.odex" dev="dm-1" ino=155806 scontext=u:r:crash_dump:s0:c512,c768 tcontext=u:object_r:app_data_file:s0:c512,c768 tclass=file permissive=1
+01-01 19:16:07.063  2019  5842 W ActivityManager:   Force finishing activity com.ea.gp.fifaworld/.fifa
