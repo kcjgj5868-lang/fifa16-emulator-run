@@ -1,25 +1,5 @@
-01-01 19:46:17.009  1760  1760 D SurfaceFlinger: duplicate layer name: changing SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa to SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa#1
-01-01 19:46:17.009  1760  1760 D SurfaceFlinger: duplicate layer name: changing Background for -SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa to Background for -SurfaceView - com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa#1
-01-01 19:46:18.128  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:21.128  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:24.128  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:24.145  1914  2670 W BackupManagerService: dataChanged but no participant pkg='com.ea.gp.fifaworld' uid=10085
-01-01 19:46:27.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:30.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:33.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:36.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:39.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:42.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:45.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:48.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:51.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:54.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:46:57.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:47:00.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:47:03.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:47:06.129  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:47:09.130  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:47:12.130  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:47:15.130  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:47:18.130  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
-01-01 19:47:21.131  5648  5648 I ImmersiveMode: onActivityTimer; activity: com.ea.gp.fifaworld.fifa@762db13
+01-01 20:01:40.665  2673  2946 W ErrorProcessor: onFatalError, processing error from engine(4)
+01-01 20:01:44.333  5450  5450 D Nimble  : LOG: File path: /storage/emulated/0/com.ea.gp.fifaworld/Nimble.log
+01-01 20:01:44.343  5450  5450 D Nimble  : LOG: File path: /storage/emulated/0/com.ea.gp.fifaworld/Nimble.log
+01-01 20:01:44.631  5450  5504 I F16Preview: logging: public Documents sink ready at /storage/emulated/0/Documents/FIFA16Preview/preview.log
+01-01 20:01:53.335  1782  5559 I SoftAAC2: Reconfiguring decoder: 0->44100 Hz, 0->2 channels

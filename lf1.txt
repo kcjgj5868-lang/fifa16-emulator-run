@@ -1,0 +1,11 @@
+/sdcard/Android/data/com.ea.gp.fifaworld/files:
+total 480
+-rw-rw---- 1 u0_a85 sdcard_rw 482132 2027-01-01 20:01 Settings 20270101200152%Personal Settings 1
+drwxrwx--x 2 u0_a85 sdcard_rw   4096 2027-01-01 20:01 ShaderCache
+-rw-rw---- 1 u0_a85 sdcard_rw      1 2027-01-01 20:01 usagesharing.dat
+
+/sdcard/Android/data/com.ea.gp.fifaworld/files/ShaderCache:
+total 0
+
+/sdcard/Android/data/com.ea.gp.fifaworld/logs:
+total 0
