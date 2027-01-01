@@ -13,10 +13,9 @@ mkdir -p obb_only data_only
 tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 OBBFILE=obb_only/obb/main.13.com.ea.gp.fifaworld.obb
-cp $OBBFILE orig_main.obb
-python3 patch_ini.py $OBBFILE flip > patch_out.txt 2>&1 || true
+python3 patch_ini.py $OBBFILE log > patch_out.txt 2>&1 || true
 cat patch_out.txt
-note "PATCH=$(tr '\n' '|' < patch_out.txt | cut -c1-260)"
+note "PATCH=$(tr '\n' '|' < patch_out.txt | cut -c1-300)"
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
@@ -36,46 +35,34 @@ timeout 120 adb uninstall com.ea.gp.fifaworld || true
 timeout 300 adb install -r app.apk 2>&1 | tail -1
 timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
 timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+timeout 60 adb logcat -c || true
+timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
-boot(){ timeout 60 adb logcat -c || true; timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true; }
-# ---- Boot A: original OBB (control)
-boot
 sleep 50
-shot A1
-timeout 60 adb shell pidof com.ea.gp.fifaworld > pidA1.txt || true
-sleep 25
-shot A2
-timeout 60 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus > focusA.txt || true
-note "A_PID1=$(cat pidA1.txt) A_FOCUS=$(cat focusA.txt | tr -d '\n')"
-timeout 60 adb shell am force-stop com.ea.gp.fifaworld || true
-sleep 3
-# ---- pull Nimble log
-timeout 120 adb shell 'ls -l /sdcard/com.ea.gp.fifaworld 2>/dev/null' > n0.txt || true
-note "NIMDIR=$(tr '\n' '|' < n0.txt | cut -c1-400)"
-timeout 180 adb shell 'cat /sdcard/com.ea.gp.fifaworld/Nimble.log 2>/dev/null' > nimble.txt || true
-wc -l nimble.txt >> n0.txt
-grep -i -E "ini|config|nav|flow|event|victory|online|p2p|private" nimble.txt | tail -60 > n1.txt || true
-note "NIMHITS=$(tr '\n' '|' < n1.txt | cut -c1-500)"
-# ---- Boot B: patched OBB
-timeout 500 adb push $OBBFILE /sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb || true
-boot
-sleep 50
-shot B1
-timeout 60 adb shell pidof com.ea.gp.fifaworld > pidB1.txt || true
-sleep 25
-shot B2
-timeout 60 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus > focusB.txt || true
-note "B_PID1=$(cat pidB1.txt) B_FOCUS=$(cat focusB.txt | tr -d '\n')"
+shot 1
+timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
+note "PID=$(cat pid1.txt)"
+sleep 30
+shot 2
+timeout 120 adb shell 'find /sdcard/Android/data/com.ea.gp.fifaworld -type f -name "*.log" -o -type f -name "*.txt" 2>/dev/null | head -30' > lf0.txt || true
+note "LOGFILES=$(tr '\n' '|' < lf0.txt | cut -c1-500)"
+timeout 120 adb shell 'ls -lR /sdcard/Android/data/com.ea.gp.fifaworld/logs /sdcard/Android/data/com.ea.gp.fifaworld/files 2>/dev/null | head -60' > lf1.txt || true
+note "DIRS=$(tr '\n' '|' < lf1.txt | cut -c1-500)"
+for f in /sdcard/Android/data/com.ea.gp.fifaworld/fifa.log /sdcard/Android/data/com.ea.gp.fifaworld/logs/fifa.log /sdcard/Android/data/com.ea.gp.fifaworld/files/fifa.log; do
+  timeout 60 adb shell "cat $f 2>/dev/null | tail -200" > eng_$(basename $(dirname $f))_$(basename $f) || true
+done
+ls -l eng_* 2>/dev/null
+cat eng_* 2>/dev/null | tail -80 > eng_tail.txt || true
+note "ENGTAIL=$(tr '\n' '|' < eng_tail.txt | cut -c1-700)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
-grep -i -E "fifaworld|FATAL|SIGSEGV" log.txt | tail -25 > l1.txt || true
-note "LOGHITS=$(tr '\n' '|' < l1.txt | cut -c1-500)"
+grep -i -E "logging|channel|\.log|FATAL|SIGSEGV" log.txt | tail -25 > l1.txt || true
 ls -l shot*.png
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt l1.txt pidA1.txt pidB1.txt focusA.txt focusB.txt patch_out.txt platform_ini_orig.bin nimble.txt n0.txt n1.txt 2>/dev/null
+git add -A shot*.png log.txt l1.txt pid1.txt patch_out.txt lf0.txt lf1.txt eng_*.txt logging_ini_orig.bin platform_ini_orig.bin 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
 notes=[l for l in open('/tmp/probe16.txt').read().strip().split('\n') if l]
-print('::notice title=SUMMARY::%s' % (' || '.join(notes))[:1200])
+print('::notice title=SUMMARY::%s' % (' || '.join(notes))[:1400])
 PYOUT
 exit 0
