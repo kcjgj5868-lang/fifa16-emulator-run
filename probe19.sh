@@ -41,21 +41,21 @@ shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
 sleep 50
 timeout 120 adb shell input tap 337 220 || true
 sleep 10
-shot 1
 timeout 120 adb shell input tap 208 138 || true
 sleep 2
 timeout 120 adb shell input tap 320 271 || true
-sleep 8
-shot 2
 sleep 12
-shot 3
-sleep 12
-shot 4
+shot 1
 timeout 120 adb shell input tap 250 103 || true
-sleep 8
+sleep 12
+shot 2
+timeout 120 adb shell input tap 183 308 || true
+sleep 10
+shot 3
+sleep 10
+shot 4
+sleep 10
 shot 5
-sleep 6
-shot 6
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
