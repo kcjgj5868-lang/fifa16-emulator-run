@@ -91,9 +91,12 @@ echo "=== prep A ==="; prep emulator-5554; note "A_PREP=done"
 echo "=== prep B ==="; prep emulator-5556; note "B_PREP=done"
 
 echo "=== listener inside A + redir ==="
-timeout 60 adb -s emulator-5554 shell "toybox --list | grep -x nc" | tr -d '\r' | tee nc_check.txt
+timeout 60 adb -s emulator-5554 shell "toybox --list | grep -w nc" | tr -d '\r' | tee nc_check.txt
 note "NC=$(cat nc_check.txt)"
-timeout 60 adb -s emulator-5554 shell "nohup toybox nc -l -p 25201 -v > /data/local/tmp/a_recv.txt 2>&1 &" || true
+timeout 60 adb -s emulator-5554 shell "rm -f /data/local/tmp/a_recv.txt; nohup toybox nc -l -p 25201 > /data/local/tmp/a_recv.txt 2>&1 &" || true
+sleep 3
+timeout 60 adb -s emulator-5554 shell "cat /proc/net/tcp | grep -i 6271" | tr -d '\r' | tee listen_check.txt || true
+note "LISTEN=$(cat listen_check.txt)"
 timeout 60 adb -s emulator-5554 emu redir add tcp:25201:25201 2>&1 | tr -d '\r' | tee redir.txt
 note "REDIR=$(cat redir.txt)"
 
