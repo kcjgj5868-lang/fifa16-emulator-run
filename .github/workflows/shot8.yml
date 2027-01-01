@@ -70,4 +70,5 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 4096 -partition-size 12288
           script: |
-            bash probe20.sh
+            bash probe19.sh
+
