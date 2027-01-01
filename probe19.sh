@@ -49,6 +49,13 @@ timeout 60 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus > focus
 note "A_PID1=$(cat pidA1.txt) A_FOCUS=$(cat focusA.txt | tr -d '\n')"
 timeout 60 adb shell am force-stop com.ea.gp.fifaworld || true
 sleep 3
+# ---- pull Nimble log
+timeout 120 adb shell 'ls -l /sdcard/com.ea.gp.fifaworld 2>/dev/null' > n0.txt || true
+note "NIMDIR=$(tr '\n' '|' < n0.txt | cut -c1-400)"
+timeout 180 adb shell 'cat /sdcard/com.ea.gp.fifaworld/Nimble.log 2>/dev/null' > nimble.txt || true
+wc -l nimble.txt >> n0.txt
+grep -i -E "ini|config|nav|flow|event|victory|online|p2p|private" nimble.txt | tail -60 > n1.txt || true
+note "NIMHITS=$(tr '\n' '|' < n1.txt | cut -c1-500)"
 # ---- Boot B: patched OBB
 timeout 500 adb push $OBBFILE /sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb || true
 boot
@@ -64,7 +71,7 @@ grep -i -E "fifaworld|FATAL|SIGSEGV" log.txt | tail -25 > l1.txt || true
 note "LOGHITS=$(tr '\n' '|' < l1.txt | cut -c1-500)"
 ls -l shot*.png
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt l1.txt pidA1.txt pidB1.txt focusA.txt focusB.txt patch_out.txt platform_ini_orig.bin 2>/dev/null
+git add -A shot*.png log.txt l1.txt pidA1.txt pidB1.txt focusA.txt focusB.txt patch_out.txt platform_ini_orig.bin nimble.txt n0.txt n1.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
