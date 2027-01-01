@@ -55,6 +55,10 @@ dumpui(){
 sleep 50
 timeout 120 adb shell input tap 337 220 || true
 sleep 14
+timeout 120 adb shell input tap 320 138 || true
+sleep 3
+timeout 120 adb shell input tap 299 271 || true
+sleep 3
 timeout 120 adb shell input tap 320 271 || true
 sleep 10
 timeout 120 adb exec-out screencap -p > shotA.png || true
