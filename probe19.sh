@@ -12,10 +12,10 @@ timeout 60 adb shell svc power stayon true || true
 mkdir -p obb_only data_only
 tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
-LF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_lua.py $LF > inj.txt 2>&1 || true
+LF=data_only/data/data/ux/flows/mainflow/gamemodes/MainMenu/MainHub.lua
+python3 inject_hub.py $LF > inj.txt 2>&1 || true
 cat inj.txt
-grep -c INJECT_TEST $LF >> inj.txt || true
+grep -c FRIEND_TILE $LF >> inj.txt || true
 note "INJECT=$(tr '\n' '|' < inj.txt | cut -c1-200)"
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
@@ -51,6 +51,11 @@ sleep 12
 shot 3
 sleep 12
 shot 4
+timeout 120 adb shell input tap 250 103 || true
+sleep 8
+shot 5
+sleep 6
+shot 6
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
