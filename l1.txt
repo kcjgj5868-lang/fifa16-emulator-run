@@ -1,30 +1,29 @@
-01-01 20:26:40.014  2777  3101 W ErrorProcessor: 	at com.google.android.apps.gsa.speech.audio.an.run(SourceFile:2)
-01-01 20:26:40.014  2777  3101 W ErrorProcessor: 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:458)
-01-01 20:26:40.014  2777  3101 W ErrorProcessor: 	... 10 more
-01-01 20:26:40.014  2777  2777 I MicroDetectionWorker: #onError(false)
-01-01 20:26:42.858  5472  5472 W SecurityExceptionWorkaround: Caused by: java.lang.UnsatisfiedLinkError: dalvik.system.PathClassLoader[DexPathList[[zip file "/system/framework/org.apache.http.legacy.boot.jar", zip file "/data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/base.apk"],nativeLibraryDirectories=[/data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/lib/arm, /data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/base.apk!/lib/armeabi-v7a, /system/lib]]] couldn't find "libAK.so"
-01-01 20:26:42.861  5472  5472 W FabricWorkaround: Caused by: java.lang.UnsatisfiedLinkError: dalvik.system.PathClassLoader[DexPathList[[zip file "/system/framework/org.apache.http.legacy.boot.jar", zip file "/data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/base.apk"],nativeLibraryDirectories=[/data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/lib/arm, /data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/base.apk!/lib/armeabi-v7a, /system/lib]]] couldn't find "libAK.so"
-01-01 20:26:42.862  5472  5472 W ResourcesHook: Caused by: java.lang.UnsatisfiedLinkError: dalvik.system.PathClassLoader[DexPathList[[zip file "/system/framework/org.apache.http.legacy.boot.jar", zip file "/data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/base.apk"],nativeLibraryDirectories=[/data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/lib/arm, /data/app/com.ea.gp.fifaworld-JA2utjEFvygz2Tl2-5oR9g==/base.apk!/lib/armeabi-v7a, /system/lib]]] couldn't find "libAK.so"
-01-01 20:26:43.456  5472  5472 E Nimble  : NIM_ERROR>MTX Google IABHelper> Unable to get ResolveInfo for InAppBillingService intent. Cannot bind to InAppBillinbService
-01-01 20:26:43.758  5472  5530 E EGL_emulation: tid 5530: eglGetConfigAttrib(1028): error 0x3004 (EGL_BAD_ATTRIBUTE)
-01-01 20:26:43.796  5472  5502 E Fabric  : Unknown error while loading Crashlytics settings. Crashes will be cached until settings can be retrieved.
-01-01 20:26:43.989  5472  5526 E Nimble  : NIM_ERROR>Legacy> Exception when trying to load EASP data: java.io.FileNotFoundException: Non-existent or empty file, /data/user/0/com.ea.gp.fifaworld/files/EASP/commoninfo.dat.
-01-01 20:26:43.994  5472  5526 E Nimble  : NIM_ERROR> StartupError(NimbleError(2003): GetEADevideId call failed
-01-01 20:26:43.994  5472  5526 E Nimble  : Caused by: NimbleError(1002): No network connection, network status NET DEAD
-01-01 20:26:45.882  1979  2101 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
-01-01 20:26:53.376  2509  5379 W ChimeraConfigurator: Error syncing flags: qoq: COMMIT_TIMEOUT
-01-01 20:26:56.372  1742  2369 E OMXNodeInstance: setConfig(0xea9ac180:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
-01-01 20:26:56.373  1742  2369 E OMXNodeInstance: getConfig(0xea9ac180:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
-01-01 20:26:56.475  1742  2254 E OMXNodeInstance: getExtensionIndex(0xeb0a6c60:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
-01-01 20:26:56.482  1742  2356 E OMXNodeInstance: setConfig(0xeb0a6c60:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
-01-01 20:26:56.482  1742  2356 E OMXNodeInstance: setConfig(0xeb0a6c60:google.h264.decoder, ConfigOperatingRate(0x6f800003)) ERROR: UnsupportedIndex(0x8000101a)
-01-01 20:26:56.482  1742  2356 E OMXNodeInstance: getConfig(0xeb0a6c60:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
-01-01 20:26:56.482  1742  2369 E OMXNodeInstance: getConfig(0xeb0a6c60:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
-01-01 20:26:56.521  1742  1742 E OMXNodeInstance: getConfig(0xeb0a6c60:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
-01-01 20:27:14.017  2777  2999 W GmsLocationProvider: Error removing location updates: 16
-01-01 20:27:28.508  2509  3292 V NativeCrypto: SSL shutdown failed: ssl=0xe2c26ca8: I/O error during system call, Software caused connection abort
-01-01 20:27:28.607  2115  3296 V NativeCrypto: SSL shutdown failed: ssl=0xe2a13ed8: I/O error during system call, Software caused connection abort
-01-01 20:27:31.701  3395  3529 V NativeCrypto: SSL shutdown failed: ssl=0xe2c278c8: I/O error during system call, Software caused connection abort
-01-01 20:27:33.978  2509  3292 V NativeCrypto: SSL shutdown failed: ssl=0xe2a16948: I/O error during system call, Software caused connection abort
-01-01 20:27:34.334  2509  3292 V NativeCrypto: SSL shutdown failed: ssl=0xe2a15448: I/O error during system call, Software caused connection abort
-01-01 20:27:53.573  2509  5812 W ChimeraConfigurator: Error syncing flags: qoq: COMMIT_TIMEOUT
+01-01 20:38:41.552  5426  5426 W SecurityExceptionWorkaround: Caused by: java.lang.UnsatisfiedLinkError: dalvik.system.PathClassLoader[DexPathList[[zip file "/system/framework/org.apache.http.legacy.boot.jar", zip file "/data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/base.apk"],nativeLibraryDirectories=[/data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/lib/arm, /data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/base.apk!/lib/armeabi-v7a, /system/lib]]] couldn't find "libAK.so"
+01-01 20:38:41.556  5426  5426 W FabricWorkaround: Caused by: java.lang.UnsatisfiedLinkError: dalvik.system.PathClassLoader[DexPathList[[zip file "/system/framework/org.apache.http.legacy.boot.jar", zip file "/data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/base.apk"],nativeLibraryDirectories=[/data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/lib/arm, /data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/base.apk!/lib/armeabi-v7a, /system/lib]]] couldn't find "libAK.so"
+01-01 20:38:41.557  5426  5426 W ResourcesHook: Caused by: java.lang.UnsatisfiedLinkError: dalvik.system.PathClassLoader[DexPathList[[zip file "/system/framework/org.apache.http.legacy.boot.jar", zip file "/data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/base.apk"],nativeLibraryDirectories=[/data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/lib/arm, /data/app/com.ea.gp.fifaworld-ulhj2m7g24JtD3Ku-mvoEg==/base.apk!/lib/armeabi-v7a, /system/lib]]] couldn't find "libAK.so"
+01-01 20:38:42.135  5426  5426 E Nimble  : NIM_ERROR>MTX Google IABHelper> Unable to get ResolveInfo for InAppBillingService intent. Cannot bind to InAppBillinbService
+01-01 20:38:42.451  5426  5481 E EGL_emulation: tid 5481: eglGetConfigAttrib(1028): error 0x3004 (EGL_BAD_ATTRIBUTE)
+01-01 20:38:42.552  5426  5454 E Fabric  : Unknown error while loading Crashlytics settings. Crashes will be cached until settings can be retrieved.
+01-01 20:38:42.805  5426  5479 E Nimble  : NIM_ERROR>Legacy> Exception when trying to load EASP data: java.io.FileNotFoundException: Non-existent or empty file, /data/user/0/com.ea.gp.fifaworld/files/EASP/commoninfo.dat.
+01-01 20:38:42.809  5426  5479 E Nimble  : NIM_ERROR> StartupError(NimbleError(2003): GetEADevideId call failed
+01-01 20:38:42.809  5426  5479 E Nimble  : Caused by: NimbleError(1002): No network connection, network status NET DEAD
+01-01 20:38:44.194  1917  2043 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-01 20:38:46.663  2672  5316 W ChimeraConfigurator: Error syncing flags: qoq: COMMIT_TIMEOUT
+01-01 20:38:54.547  1777  1777 E OMXNodeInstance: setConfig(0xf4327260:google.aac.decoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+01-01 20:38:54.548  1777  1777 E OMXNodeInstance: getConfig(0xf4327260:google.aac.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+01-01 20:38:54.594  1777  1777 E OMXNodeInstance: getExtensionIndex(0xf4327320:google.h264.decoder, OMX.google.android.index.enableAndroidNativeBuffers) ERROR: UnsupportedIndex(0x8000101a)
+01-01 20:38:54.594  1777  1777 E OMXNodeInstance: setConfig(0xf4327320:google.h264.decoder, ConfigPriority(0x6f800002)) ERROR: UnsupportedIndex(0x8000101a)
+01-01 20:38:54.594  1777  1777 E OMXNodeInstance: setConfig(0xf4327320:google.h264.decoder, ConfigOperatingRate(0x6f800003)) ERROR: UnsupportedIndex(0x8000101a)
+01-01 20:38:54.595  1777  1777 E OMXNodeInstance: getConfig(0xf4327320:google.h264.decoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: UnsupportedIndex(0x8000101a)
+01-01 20:38:54.595  1777  1777 E OMXNodeInstance: getConfig(0xf4327320:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+01-01 20:38:54.688  1777  2343 E OMXNodeInstance: getConfig(0xf4327320:google.h264.decoder, ??(0x7f000003)) ERROR: UnsupportedSetting(0x80001019)
+01-01 20:39:12.622  2497  2746 W GmsLocationProvider: Error removing location updates: 16
+01-01 20:39:28.829  1773  2813 W DnsTlsSocket: SSL_connect error 5, errno=111
+01-01 20:39:30.863  5768  5768 I Input   : injectMotionEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=337.0, y[0]=220.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=244838, downTime=244838, deviceId=0, source=0x1002 }
+01-01 20:39:30.876  5768  5768 I Input   : injectMotionEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=337.0, y[0]=220.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=244838, downTime=244838, deviceId=0, source=0x1002 }
+01-01 20:39:38.508  1773  3531 W DnsTlsSocket: SSL_connect error 5, errno=111
+01-01 20:39:41.338  5787  5787 I Input   : injectMotionEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=208.0, y[0]=138.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=255314, downTime=255314, deviceId=0, source=0x1002 }
+01-01 20:39:41.352  5787  5787 I Input   : injectMotionEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=208.0, y[0]=138.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=255314, downTime=255314, deviceId=0, source=0x1002 }
+01-01 20:39:43.567  5797  5797 I Input   : injectMotionEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=320.0, y[0]=271.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=257542, downTime=257542, deviceId=0, source=0x1002 }
+01-01 20:39:43.582  5797  5797 I Input   : injectMotionEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=320.0, y[0]=271.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=257542, downTime=257542, deviceId=0, source=0x1002 }
+01-01 20:39:46.961  2672  5762 W ChimeraConfigurator: Error syncing flags: qoq: COMMIT_TIMEOUT
