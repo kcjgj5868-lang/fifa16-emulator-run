@@ -13,7 +13,7 @@ mkdir -p obb_only data_only
 tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 OBBFILE=obb_only/obb/main.13.com.ea.gp.fifaworld.obb
-python3 patch_ini.py $OBBFILE log > patch_out.txt 2>&1 || true
+echo NOPATCH > patch_out.txt
 cat patch_out.txt
 note "PATCH=$(tr '\n' '|' < patch_out.txt | cut -c1-300)"
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
@@ -29,6 +29,8 @@ NO_VICTORY_SERVER_NEEDED=1
 CONNECTION_TIMEOUT=5
 INI
 timeout 120 adb push user_sel.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
+printf '[LOGGING]\r\nFLUSH_FILE=1\r\nDISABLED_CHANNELS="DIME|AArdvark|GPHDD|GP|Pres|RENDER"\r\nFILEONLY_CHANNELS="File"\r\nENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gameplay|DirtySock|EAStore|FE"\r\n' > logging.ini
+timeout 120 adb push logging.ini /sdcard/Android/data/com.ea.gp.fifaworld/logging.ini || true
 for f in platform.ini product.ini ; do timeout 120 adb push "$f" "/sdcard/Android/data/com.ea.gp.fifaworld/$f" || true ; done
 timeout 60 adb shell 'chmod -R 777 /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld' || true
 timeout 120 adb uninstall com.ea.gp.fifaworld || true
@@ -58,7 +60,7 @@ timeout 120 adb logcat -d > log.txt 2>/dev/null || true
 grep -i -E "logging|channel|\.log|FATAL|SIGSEGV" log.txt | tail -25 > l1.txt || true
 ls -l shot*.png
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt l1.txt pid1.txt patch_out.txt lf0.txt lf1.txt eng_*.txt logging_ini_orig.bin platform_ini_orig.bin 2>/dev/null
+git add -A shot*.png log.txt l1.txt pid1.txt patch_out.txt lf0.txt lf1.txt eng_*.txt logging.ini platform_ini_orig.bin 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
