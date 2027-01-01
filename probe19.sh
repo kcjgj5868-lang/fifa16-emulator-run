@@ -18,7 +18,7 @@ python3 patch_ini.py $OBBFILE flip > patch_out.txt 2>&1 || true
 cat patch_out.txt
 note "PATCH=$(tr '\n' '|' < patch_out.txt | cut -c1-260)"
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
-timeout 500 adb push orig_main.obb /sdcard/Android/obb/com.ea.gp.fifaworld/main.13.com.ea.gp.fifaworld.obb || true
+timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
 rm -rf data_only
 cat > user_sel.ini <<'INI'
