@@ -53,26 +53,37 @@ dumpui(){
   note "UI${tag}=${txt:-none}"
 }
 sleep 50
-timeout 120 adb shell input tap 337 220 || true
-sleep 14
-timeout 120 adb shell input tap 320 138 || true
-sleep 3
-timeout 120 adb shell input tap 299 271 || true
-sleep 3
-timeout 120 adb shell input tap 320 271 || true
-sleep 10
-timeout 120 adb exec-out screencap -p > shotA.png || true
-sleep 15
-timeout 120 adb exec-out screencap -p > shotB.png || true
-sleep 15
-timeout 120 adb exec-out screencap -p > shotC.png || true
-ls -l shotA.png shotB.png shotC.png
+shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
+tap(){ timeout 120 adb shell input tap $1 $2 || true; }
+note "T0 gate-check"
+shot 0
+tap 337 220
+sleep 8
+shot 1
+# hypothesis A: left arrow presses on the age spinner row
+tap 208 138; sleep 1; tap 208 138; sleep 1; tap 208 138; sleep 2
+shot 2
+tap 320 271; sleep 3
+shot 3
+# hypothesis B: ENTER key
+timeout 120 adb shell input keyevent 66 || true; sleep 3
+shot 4
+# hypothesis C: DPAD_CENTER
+timeout 120 adb shell input keyevent 23 || true; sleep 3
+shot 5
+# hypothesis D: right arrow presses then AGREE
+tap 427 138; sleep 1; tap 427 138; sleep 2
+tap 320 271; sleep 3
+shot 6
+sleep 6
+shot 7
+ls -l shot*.png
 git config user.email "ci@local"; git config user.name "ci"
-git add shotA.png shotB.png shotC.png && git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
-note "PUSHED=$( [ -f shotB.png ] && echo yes )"
+git add -A shot*.png && git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
-notes=[l for l in open('/tmp/probe16.txt').read().strip().split('\n') if l]
+notes=[l for l in open('/tmp/probe16.txt').read().strip().split('
+') if l]
 print('::notice title=SUMMARY::%s' % (' || '.join(notes))[:900])
 PYOUT
 exit 0
