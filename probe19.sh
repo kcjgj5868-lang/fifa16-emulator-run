@@ -56,12 +56,15 @@ timeout 120 adb shell input tap 183 308 || true
 sleep 12
 shot 4
 timeout 120 adb shell input tap 183 308 || true
-sleep 15
+sleep 12
 shot 5
-sleep 15
+timeout 120 adb shell input tap 320 80 || true
+sleep 20
 shot 6
-sleep 15
+sleep 20
 shot 7
+sleep 20
+shot 8
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
