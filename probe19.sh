@@ -31,6 +31,9 @@ print('NAV_FLIPPED')
 PYN
 cat navflip.txt
 note "NAVFLIP=$(tr '\n' '|' < navflip.txt | cut -c1-150)"
+python3 inject_kit.py data_only/data/data/ux/flows/mainflow/gamemodes/pregame/KitSelect/KitSelect.lua > kit.txt 2>&1 || true
+cat kit.txt
+note "KIT=$(tr '\n' '|' < kit.txt | cut -c1-120)"
 LF=data_only/data/data/ux/flows/mainflow/gamemodes/MainMenu/MainHub.lua
 python3 inject_hub.py $LF > inj.txt 2>&1 || true
 cat inj.txt
@@ -97,7 +100,7 @@ grep -i -E "INJECT|lua|mainflow|error" log.txt | tail -30 > l1.txt || true
 note "LOGHITS=$(tr '\n' '|' < l1.txt | cut -c1-700)"
 ls -l shot*.png
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt l1.txt pid1.txt inj.txt navcopy.txt navflip.txt 2>/dev/null
+git add -A shot*.png log.txt l1.txt pid1.txt inj.txt navcopy.txt navflip.txt kit.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
