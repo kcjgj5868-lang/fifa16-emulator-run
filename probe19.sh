@@ -38,12 +38,19 @@ timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTER
 timeout 60 adb logcat -c || true
 timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
-sleep 45
+sleep 50
+timeout 120 adb shell input tap 337 220 || true
+sleep 10
 shot 1
-sleep 20
+timeout 120 adb shell input tap 208 138 || true
+sleep 2
+timeout 120 adb shell input tap 320 271 || true
+sleep 8
 shot 2
-sleep 20
+sleep 12
 shot 3
+sleep 12
+shot 4
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
