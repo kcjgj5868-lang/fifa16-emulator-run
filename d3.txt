@@ -1,0 +1,8 @@
+total 28
+-rw-rw---- 1 u0_a85 u0_a85 444 2027-01-01 18:04 PushManagerConfigurationData.xml
+-rw-rw---- 1 u0_a85 u0_a85  65 2027-01-01 18:04 PushTNGTracking.xml
+-rw-rw---- 1 u0_a85 u0_a85 213 2027-01-01 18:04 TwitterAdvertisingInfoPreferences.xml
+-rw-rw---- 1 u0_a85 u0_a85 159 2027-01-01 18:04 com.crashlytics.prefs.xml
+-rw-rw---- 1 u0_a85 u0_a85 125 2027-01-01 18:04 com.crashlytics.sdk.android:answers:settings.xml
+-rw-rw---- 1 u0_a85 u0_a85 114 2027-01-01 18:05 com.ea.gp.fifaworld_preferences.xml
+-rw-rw---- 1 u0_a85 u0_a85 113 2027-01-01 18:04 com.google.android.gcm.xml
