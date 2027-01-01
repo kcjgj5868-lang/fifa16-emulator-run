@@ -59,8 +59,10 @@ timeout 120 adb shell input tap 183 308 || true
 sleep 12
 shot 5
 timeout 120 adb shell input tap 320 80 || true
-sleep 20
+sleep 12
 shot 6
+timeout 120 adb shell input tap 320 213 || true
+sleep 20
 sleep 20
 shot 7
 sleep 20
