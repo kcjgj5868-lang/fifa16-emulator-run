@@ -65,4 +65,29 @@ if MODE == 'flip':
     print('OBB_MD5_AFTER=%s' % hashlib.md5(open(OBB, 'rb').read()).hexdigest())
     sys.exit(0)
 
+
+if MODE == 'log':
+    sub2 = [x for x in subs if x[0] == 'logging.ini'][0]
+    lname, loff, llen = sub2
+    log = big[loff:loff+llen]
+    open('logging_ini_orig.bin','wb').write(log)
+    print('LOGGING_INI_LEN=%d MD5=%s' % (llen, hashlib.md5(log).hexdigest()))
+    pairs = [(b'FLUSH_FILE=0', b'FLUSH_FILE=1'),
+             (b'"File|AArdvark|GPHDD|GP|Pres|RENDER"', b'"DIME|AArdvark|GPHDD|GP|Pres|RENDER"'),
+             (b'"DIME"', b'"File"')]
+    new = log
+    for a, b in pairs:
+        i = new.find(a)
+        print('SUB %r at %d' % (a[:20], i))
+        if i < 0:
+            print('SUB_MISSING'); sys.exit(1)
+        new = new[:i] + b + new[i+len(a):]
+    assert len(new) == len(log)
+    big2 = big[:loff] + new + big[loff+llen:]
+    assert len(big2) == len(big)
+    f.seek(off); f.write(big2); f.flush(); f.close()
+    print('LOGGING_PATCHED')
+    print('OBB_MD5_AFTER=%s' % hashlib.md5(open(OBB,'rb').read()).hexdigest())
+    sys.exit(0)
+
 print('UNKNOWN_MODE'); sys.exit(1)
