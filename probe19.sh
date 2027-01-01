@@ -25,36 +25,21 @@ FORCE-NON-SECURE=1
 NO_VICTORY_SERVER_NEEDED=1
 CONNECTION_TIMEOUT=5
 
-[FREE_ROAM_AUTOMATCH]
-ENABLED=1
-ONLINE=1
-ON=1
-HALF_LENGTH=2
-GAMESYNCMODE=1
-TIMEOUT=120
-USE_CONSTANT_TEAMS=1
-HOME_TEAM_ID=241
-AWAY_TEAM_ID=243
-STADIUM_ID=1
-
-[FORCE_ONLINE_MATCH]
-ENABLED=1
-HOME_TEAM=241
-AWAY_TEAM=243
-
-[SKIP_FE_PLAYNOW]
-ENABLED=1
-SKIP_NIS=1
-SKIP_MAINMENU=0
-HOME_TEAM=241
-AWAY_TEAM=243
-USER_SIDE=0
-
 [LOGGING]
 FILENAME=fifa
 FLUSH_FILE=1
 FILEONLY_CHANNELS=""
-ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gameplay|DirtySock|EAStore|FE|File|LUA"
+ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FE|File|LUA"
+INI
+cat > platform.ini <<'INI'
+[SKIP_FE_PLAYNOW]
+ENABLED=1
+SKIP_NIS=1
+SKIP_MAINMENU=0
+MATCHFRAME_READY=1
+HOME_TEAM=241
+AWAY_TEAM=243
+USER_SIDE=0
 INI
 for p in /sdcard/Android/data/com.ea.gp.fifaworld/user.ini /sdcard/Android/data/com.ea.gp.fifaworld/data/user.ini ; do
   timeout 60 adb shell mkdir -p "$(dirname "$p")" || true
@@ -91,9 +76,15 @@ grep -i -E "automatch|direct ip|connection info|FREE_ROAM|FORCE_ONLINE|skip_fe" 
 note "LOGHITS=$(tr "\n" "|" < l1.txt | cut -c1-700)"
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid.txt || true
 note "PID=$(cat pid.txt)"
+timeout 120 adb shell 'ls -R /sdcard/Android/data/com.ea.gp.fifaworld/logs 2>/dev/null | head -40' > lg0.txt || true
+timeout 180 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/logs/*.log 2>/dev/null | tail -400' > lg1.txt || true
+timeout 180 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/fifa.log 2>/dev/null | tail -200' > lg2.txt || true
+note "LOGDIR=$(tr "\n" "|" < lg0.txt | cut -c1-300)"
+grep -i -E "skip_fe|playnow|automatch|platform.ini|parse|config" lg1.txt lg2.txt | tail -30 > l2.txt || true
+note "ENGLOG=$(tr "\n" "|" < l2.txt | cut -c1-600)"
 ls -l shot*.png
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt l1.txt pid.txt 2>/dev/null; git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
+git add -A shot*.png log.txt l1.txt pid.txt lg0.txt lg1.txt lg2.txt l2.txt 2>/dev/null; git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
 notes=[l for l in open('/tmp/probe16.txt').read().strip().split('\n') if l]
