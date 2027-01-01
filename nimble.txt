@@ -1,0 +1,67 @@
+2027-01-01 19:44:47.369 NIM_ERROR>MTX Google IABHelper> Unable to get ResolveInfo for InAppBillingService intent. Cannot bind to InAppBillinbService
+2027-01-01 19:44:47.843 NIM_ERROR>Legacy> Exception when trying to load EASP data: java.io.FileNotFoundException: Non-existent or empty file, /data/user/0/com.ea.gp.fifaworld/files/EASP/commoninfo.dat.
+2027-01-01 19:44:48.284 NIM_ERROR>Network> Exception in network connection:java.net.UnknownHostException: Unable to resolve host "mars.tnt-ea.com": No address associated with hostname
+	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:157)
+	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:105)
+	at java.net.InetAddress.getAllByName(InetAddress.java:1154)
+	at com.android.okhttp.Dns$1.lookup(Dns.java:39)
+	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+	at com.android.okhttp.internal.http.RouteSelector.nextProxy(RouteSelector.java:141)
+	at com.android.okhttp.internal.http.RouteSelector.next(RouteSelector.java:83)
+	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:174)
+	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:126)
+	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:95)
+	at com.android.okhttp.int... and 1343 chars more
+2027-01-01 19:44:48.285 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@278b37a failed for unreachable host
+2027-01-01 19:44:49.287 NIM_ERROR>Network> Exception in network connection:java.net.UnknownHostException: Unable to resolve host "mars.tnt-ea.com": No address associated with hostname
+	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:126)
+	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:105)
+	at java.net.InetAddress.getAllByName(InetAddress.java:1154)
+	at com.android.okhttp.Dns$1.lookup(Dns.java:39)
+	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+	at com.android.okhttp.internal.http.RouteSelector.nextProxy(RouteSelector.java:141)
+	at com.android.okhttp.internal.http.RouteSelector.next(RouteSelector.java:83)
+	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:174)
+	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:126)
+	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:95)
+	at com.android.okhttp.int... and 1012 chars more
+2027-01-01 19:44:49.287 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@40b0519 failed for unreachable host
+2027-01-01 19:44:51.290 NIM_ERROR>Network> Exception in network connection:java.net.UnknownHostException: Unable to resolve host "mars.tnt-ea.com": No address associated with hostname
+	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:157)
+	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:105)
+	at java.net.InetAddress.getAllByName(InetAddress.java:1154)
+	at com.android.okhttp.Dns$1.lookup(Dns.java:39)
+	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+	at com.android.okhttp.internal.http.RouteSelector.nextProxy(RouteSelector.java:141)
+	at com.android.okhttp.internal.http.RouteSelector.next(RouteSelector.java:83)
+	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:174)
+	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:126)
+	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:95)
+	at com.android.okhttp.int... and 1343 chars more
+2027-01-01 19:44:51.291 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@79d03f9 failed for unreachable host
+2027-01-01 19:45:37.798 NIM_ERROR>Network> Exception in network connection:java.net.UnknownHostException: Unable to resolve host "mars.tnt-ea.com": No address associated with hostname
+	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:157)
+	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:105)
+	at java.net.InetAddress.getAllByName(InetAddress.java:1154)
+	at com.android.okhttp.Dns$1.lookup(Dns.java:39)
+	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+	at com.android.okhttp.internal.http.RouteSelector.nextProxy(RouteSelector.java:141)
+	at com.android.okhttp.internal.http.RouteSelector.next(RouteSelector.java:83)
+	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:174)
+	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:126)
+	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:95)
+	at com.android.okhttp.int... and 1343 chars more
+2027-01-01 19:45:37.799 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@e0e4449 failed for unreachable host
+2027-01-01 19:45:45.802 NIM_ERROR>Network> Exception in network connection:java.net.UnknownHostException: Unable to resolve host "mars.tnt-ea.com": No address associated with hostname
+	at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:157)
+	at java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:105)
+	at java.net.InetAddress.getAllByName(InetAddress.java:1154)
+	at com.android.okhttp.Dns$1.lookup(Dns.java:39)
+	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+	at com.android.okhttp.internal.http.RouteSelector.nextProxy(RouteSelector.java:141)
+	at com.android.okhttp.internal.http.RouteSelector.next(RouteSelector.java:83)
+	at com.android.okhttp.internal.http.StreamAllocation.findConnection(StreamAllocation.java:174)
+	at com.android.okhttp.internal.http.StreamAllocation.findHealthyConnection(StreamAllocation.java:126)
+	at com.android.okhttp.internal.http.StreamAllocation.newStream(StreamAllocation.java:95)
+	at com.android.okhttp.int... and 1343 chars more
+2027-01-01 19:45:45.802 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@8e50b7c failed for unreachable host

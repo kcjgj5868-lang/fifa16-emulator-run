@@ -1,0 +1,3 @@
+total 8
+-rw-rw---- 1 root sdcard_rw 6401 2027-01-01 19:45 Nimble.log
+67 nimble.txt

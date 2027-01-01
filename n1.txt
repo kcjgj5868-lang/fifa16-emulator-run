@@ -1,0 +1,5 @@
+2027-01-01 19:44:48.285 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@278b37a failed for unreachable host
+2027-01-01 19:44:49.287 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@40b0519 failed for unreachable host
+2027-01-01 19:44:51.291 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@79d03f9 failed for unreachable host
+2027-01-01 19:45:37.799 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@e0e4449 failed for unreachable host
+2027-01-01 19:45:45.802 NIM_ERROR>TrackingS2S> Failed to send tracking events. Error: Request com.ea.nimble.NetworkConnection@8e50b7c failed for unreachable host

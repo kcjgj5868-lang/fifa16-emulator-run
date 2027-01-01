@@ -1,1 +1,1 @@
-  mCurrentFocus=Window{3db4fe9 u0 com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa}
+  mCurrentFocus=Window{4d4ff8d u0 com.ea.gp.fifaworld/com.ea.gp.fifaworld.fifa}
