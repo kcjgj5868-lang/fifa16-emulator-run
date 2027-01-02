@@ -22,7 +22,7 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_dip9.py "$MF" > dipin.txt 2>&1 || true
+python3 inject_dip10.py "$MF" > dipin.txt 2>&1 || true
 cat dipin.txt
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
@@ -70,8 +70,10 @@ echo "=== run ==="
 timeout 60 adb logcat -c || true
 timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
-sleep 55
+sleep 40
 shot 0
+sleep 15
+shot 1
 timeout 120 adb shell input tap 320 232 || true
 sleep 8
 timeout 120 adb shell input tap 337 220 || true
@@ -79,8 +81,12 @@ sleep 10
 timeout 120 adb shell input tap 208 138 || true
 sleep 2
 timeout 120 adb shell input tap 320 271 || true
-sleep 14
-shot 1
+sleep 8
+shot 2
+sleep 12
+shot 3
+sleep 15
+shot 4
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell input tap 320 248 || true
 sleep 6
@@ -92,15 +98,15 @@ timeout 120 adb logcat -d > log.txt 2>/dev/null || true
 grep -i -E "making connection|Direct IP|DIRECTIP|console|PrivateMatch|PeerConnection" log.txt | tail -40 > dip3.txt || true
 note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-400)"
 git config user.email "ci@local"; git config user.name "ci"
-timeout 60 adb shell "find /sdcard/Android/data/com.ea.gp.fifaworld -maxdepth 4 -type f \\( -name '*.log' -o -name '*.txt' \\) 2>/dev/null | head -20" > dlog_list.txt || true
+echo "=== data dirs ==="
+{ timeout 60 adb shell 'ls -la /sdcard/Android/data/com.ea.gp.fifaworld/ 2>&1 | head -30'; timeout 60 adb shell 'ls -la /sdcard/Android/data/com.ea.gp.fifaworld/files/ 2>&1 | head -30'; timeout 60 adb shell 'ls -la /data/data/com.ea.gp.fifaworld/files/ 2>&1 | head -30'; } > dlog_list.txt 2>&1 || true
 cat dlog_list.txt
 : > glog.txt
-while read -r f; do
-  [ -z "$f" ] && continue
+for f in $(timeout 60 adb shell 'find /sdcard/Android/data/com.ea.gp.fifaworld /data/data/com.ea.gp.fifaworld -maxdepth 3 -name "*.log" -o -maxdepth 3 -name "fifa*.txt" 2>/dev/null' | tr -d '\r'); do
   echo "===== $f" >> glog.txt
   timeout 60 adb shell "cat '$f'" >> glog.txt 2>&1 || true
-done < dlog_list.txt
-grep -i -E "console|command|directip|unknown|reveal" glog.txt | tail -40 > glog_hits.txt || true
+done
+grep -i -E "DIP10|console|directip|unknown|command" glog.txt | tail -60 > glog_hits.txt || true
 cat glog_hits.txt
 git add -A shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
