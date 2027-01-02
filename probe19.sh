@@ -14,10 +14,10 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 note "NAVCOPY=$(tr '\n' '|' < navcopy.txt | cut -c1-160)"
-MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-FT=data_only/data/data/ux/flows/mainflow/gamemodes/pregame/TeamSelect/FriendlyTeamSelect.lua
-python3 inject_mf.py "$MF" > dipin.txt 2>&1 || true
-python3 inject_fts.py "$FT" >> dipin.txt 2>&1 || true
+PG=data_only/data/data/ux/flows/mainflow/gamemodes/pregame
+python3 inject_p.py $PG/TeamSelect/FriendlyTeamSelect.lua P1 FriendlyTeamSelect begin > dipin.txt 2>&1 || true
+python3 inject_p.py $PG/KitSelect/KitSelect.lua P2 KitSelect wait >> dipin.txt 2>&1 || true
+python3 inject_p.py $PG/PlayMatch/Match.lua P3 Match accept >> dipin.txt 2>&1 || true
 cat dipin.txt
 note "INJ=$(tr '\n' '|' < dipin.txt | cut -c1-200)"
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
@@ -34,6 +34,7 @@ ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gamep
 CONSOLE=1
 LOGGING=1
 SCREENDEBUG=1
+FORCE_DEMANGLER=1
 SERVERS=10.0.2.2
 SERVERPORT=25200
 FORCE-NON-SECURE=1
@@ -49,33 +50,46 @@ timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTER
 timeout 60 adb logcat -c || true
 timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
+tap(){ timeout 120 adb shell input tap $1 $2 || true; }
 sleep 50
-timeout 120 adb shell input tap 337 220 || true
+tap 337 220
 sleep 10
-timeout 120 adb shell input tap 208 138 || true
+tap 208 138
 sleep 2
-timeout 120 adb shell input tap 320 271 || true
+tap 320 271
 sleep 14
 shot 1
-timeout 60 adb shell input tap 320 248 || true
-sleep 3
-shot 2
-timeout 120 adb shell input tap 250 103 || true
+tap 250 103
 sleep 12
-shot 3
-timeout 120 adb shell input tap 183 308 || true
+shot 2
+tap 320 248
+sleep 3
+tap 183 308
 sleep 10
+shot 3
+tap 183 308
+sleep 12
 shot 4
-timeout 120 adb shell input tap 183 308 || true
+tap 320 248
+sleep 3
+tap 183 308
 sleep 12
 shot 5
+tap 320 80
 sleep 10
 shot 6
+tap 320 213
+sleep 3
+tap 320 213
+sleep 15
+shot 7
+sleep 10
+shot 8
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
-grep -i -E "Pregame|PrivateMatch|Direct IP|DIRECTIP|console" log.txt | tail -40 > dip3.txt || true
-note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-600)"
+grep -i -E "Pregame|PrivateMatch|Direct IP|DIRECTIP|Invite|demangler|waiting" log.txt | tail -50 > dip3.txt || true
+note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-700)"
 git config user.email "ci@local"; git config user.name "ci"
 git add -A shot*.png log.txt dip3.txt pid1.txt navcopy.txt dipin.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
