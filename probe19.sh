@@ -15,8 +15,7 @@ tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 note "NAVCOPY=$(tr '\n' '|' < navcopy.txt | cut -c1-160)"
 PG=data_only/data/data/ux/flows/mainflow/gamemodes/pregame
-MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_disp.py "$MF" > dipin.txt 2>&1 || true
+python3 navpriv.py $PG/PreGame.nav > dipin.txt 2>&1 || true
 python3 inject_p.py $PG/TeamSelect/FriendlyTeamSelect.lua P1 FriendlyTeamSelect begin >> dipin.txt 2>&1 || true
 python3 inject_p.py $PG/KitSelect/KitSelect.lua P2 KitSelect wait >> dipin.txt 2>&1 || true
 python3 inject_p.py $PG/PlayMatch/Match.lua P3 Match accept >> dipin.txt 2>&1 || true
@@ -44,16 +43,6 @@ NO_VICTORY_SERVER_NEEDED=1
 CONNECTION_TIMEOUT=5
 INI
 timeout 120 adb push user_sel.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
-cat > startupconsole.txt <<'SC'
-showconsole
-DIRECTIP_HOST 1
-DIRECTIP_PORT 25200
-directip
-displaymemory full
-SC
-timeout 60 adb push startupconsole.txt /sdcard/Android/data/com.ea.gp.fifaworld/startupconsole.txt || true
-timeout 60 adb push startupconsole.txt /sdcard/Android/data/com.ea.gp.fifaworld/data/startupconsole.txt || true
-timeout 60 adb push startupconsole.txt /sdcard/Android/data/com.ea.gp.fifaworld/data/data/ux/startupconsole.txt || true
 timeout 60 adb shell 'chmod -R 777 /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld' || true
 timeout 120 adb uninstall com.ea.gp.fifaworld || true
 timeout 300 adb install -r app.apk 2>&1 | tail -1
@@ -103,7 +92,7 @@ timeout 120 adb logcat -d > log.txt 2>/dev/null || true
 grep -i -E "Pregame|PrivateMatch|Direct IP|DIRECTIP|Invite|demangler|waiting" log.txt | tail -50 > dip3.txt || true
 note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-700)"
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt dip3.txt pid1.txt navcopy.txt dipin.txt startupconsole.txt 2>/dev/null
+git add -A shot*.png log.txt dip3.txt pid1.txt navcopy.txt dipin.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
