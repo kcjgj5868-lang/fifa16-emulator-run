@@ -12,11 +12,11 @@ if i < 0:
     print('NO_MARKER'); sys.exit(1)
 calllua = ''
 if call == 'begin':
-    calllua = 'local bok = pcall(function() o.services.Pregame.beginPrivateMatchFlow() end); r = r .. " begin=" .. (bok and "ok" or "err")'
+    calllua = 'local bok, be = pcall(function() o.services.Pregame.beginPrivateMatchFlow() end); r = r .. " begin=" .. (bok and "ok" or ("ERR:" .. tostring(be)))'
 elif call == 'wait':
-    calllua = 'local bok = pcall(function() o.services.Pregame.informWaitingOnOpponent() end); r = r .. " wait=" .. (bok and "ok" or "err")'
+    calllua = 'local bok, be = pcall(function() o.services.Pregame.informWaitingOnOpponent() end); r = r .. " wait=" .. (bok and "ok" or ("ERR:" .. tostring(be)))'
 elif call == 'accept':
-    calllua = 'local bok = pcall(function() o.services.Pregame.enterAcceptInviteFlow() end); r = r .. " accept=" .. (bok and "ok" or "err")'
+    calllua = 'local bok, be = pcall(function() o.services.Pregame.enterAcceptInviteFlow() end); r = r .. " accept=" .. (bok and "ok" or ("ERR:" .. tostring(be)))'
 block = '''-- ''' + tag + '''
 do
   local __old = ''' + cls + '''.new
