@@ -1,8 +1,9 @@
-udp        0      0 0.0.0.0:33915           0.0.0.0:*                           5798/com.ea.gp.fifaworld
-udp        0      0 0.0.0.0:5353            0.0.0.0:*                           3025/mdnsd
-udp        0      0 0.0.0.0:5353            0.0.0.0:*                           3025/mdnsd
-udp        0      0 0.0.0.0:38799           0.0.0.0:*                           3025/mdnsd
-udp     2560      0 192.168.232.2:68        192.168.232.1:67        ESTABLISHED 2080/system_server
-udp6       0      0 :::5353                 :::*                                3025/mdnsd
-udp6       0      0 :::5353                 :::*                                3025/mdnsd
-udp6       0      0 :::36223                :::*                                3025/mdnsd
+udp        0      0 0.0.0.0:5353            0.0.0.0:*                           2979/mdnsd
+udp        0      0 0.0.0.0:5353            0.0.0.0:*                           2979/mdnsd
+udp        0      0 0.0.0.0:48818           0.0.0.0:*                           5427/com.ea.gp.fifaworld
+udp        0      0 0.0.0.0:38812           0.0.0.0:*                           2979/mdnsd
+udp     2560      0 192.168.232.2:68        192.168.232.1:67        ESTABLISHED 1921/system_server
+udp6       0      0 :::5353                 :::*                                2979/mdnsd
+udp6       0      0 :::5353                 :::*                                2979/mdnsd
+udp6       0      0 :::55729                :::*                                2979/mdnsd
+unix  3      [ ]         SEQPACKET  CONNECTED        25200 3040/com.android.pr
