@@ -20,7 +20,10 @@ echo "=== prep data ==="
 mkdir -p obb_only data_only
 tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
-python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
+python3 copy_nav2.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
+cat data_only/data/data/ux/flows/mainflow/gamemodes/pregame/matchmaking/matchmaking.nav > mm_nav.txt 2>/dev/null || true
+cat data_only/data/data/ux/flows/mainflow/gamemodes/fut/pregame/pregame.nav > pre_nav.txt 2>/dev/null || true
+cat data_only/data/data/ux/flows/mainflow/gamemodes/QuickMatch/QuickMatch.nav > qm_nav.txt 2>/dev/null || true
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
 echo NOINJECT > dipin.txt
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
@@ -85,7 +88,7 @@ for p in ports:
         open('nc3600.txt', 'a').write('bind_fail %d %s\n' % (p, e))
 out = open('nc3600.txt', 'a', buffering=1)
 out.write('listening on %s\n' % ports)
-end = time.time() + 300
+end = time.time() + 460
 while time.time() < end:
     try:
         r, _, _ = select.select(socks, [], [], 1.0)
@@ -124,42 +127,14 @@ shot 1
 timeout 120 adb shell input tap 250 103 || true
 sleep 8
 shot 2
-timeout 120 adb shell input tap 183 308 || true
 sleep 8
 shot 3
-timeout 120 adb shell input tap 320 70 || true
-sleep 4
+sleep 10
 shot 4
-timeout 120 adb shell input tap 150 305 || true
-sleep 5
+sleep 15
 shot 5
-timeout 120 adb shell input tap 320 160 || true
-sleep 4
+sleep 15
 shot 6
-timeout 120 adb shell input tap 150 305 || true
-sleep 5
-shot 7
-timeout 120 adb shell input tap 320 78 || true
-sleep 6
-shot 8
-timeout 120 adb shell input tap 320 213 || true
-sleep 1
-timeout 120 adb shell input tap 320 213 || true
-sleep 1
-timeout 120 adb shell input tap 320 213 || true
-sleep 4
-shot 9
-timeout 120 adb shell input keyevent 108 || true
-sleep 4
-shot 10
-timeout 120 adb shell input keyevent 66 || true
-sleep 4
-shot 11
-timeout 120 adb shell input keyevent 23 || true
-sleep 6
-shot 12
-sleep 12
-shot 13
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net2.txt 2>/dev/null || true
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
@@ -187,7 +162,7 @@ grep -i -E "DIP10|console|directip|unknown|command" glog.txt | tail -60 > glog_h
 cat glog_hits.txt
 timeout 60 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/files/Settings* 2>/dev/null | head -c 3000' > settings_head.txt || true
 timeout 60 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/user.ini' > userini.txt || true
-git add -A settings_head.txt userini.txt nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
+git add -A mm_nav.txt pre_nav.txt qm_nav.txt settings_head.txt userini.txt nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 exit 0
