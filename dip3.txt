@@ -1,8 +1,6 @@
-01-02 02:53:31.178  5325  5416 I wrap_puts: [SORIN]FEThread waiting for other threads...
-01-02 02:53:31.183  5325  5417 I wrap_puts: [SORIN]InputThread waiting for other threads...
-01-02 02:53:32.508  5325  5416 I wrap_puts: [SORIN]FEThread waiting... DONE
-01-02 02:53:32.509  5325  5417 I wrap_puts: [SORIN]InputThread waiting... DONE
-01-02 02:55:11.077  5325  5414 I F16Preview: draw: slot=2 waiting for preview runtime
-01-02 02:55:11.077  5325  5414 I F16Preview: draw: slot=3 waiting for preview runtime
-01-02 02:55:27.012  5325  5414 I F16Preview: draw: slot=4 waiting for preview runtime
-01-02 02:55:27.043  5325  5414 I F16Preview: draw: slot=1 waiting for preview runtime
+01-02 03:09:06.503  2838  2858 I putmethod.lati: Waiting for a blocking GC ProfileSaver
+01-02 03:09:10.844  5476  5566 I wrap_puts: [SORIN]FEThread waiting for other threads...
+01-02 03:09:10.844  5476  5567 I wrap_puts: [SORIN]InputThread waiting for other threads...
+01-02 03:09:11.633  5476  5566 I wrap_puts: [SORIN]FEThread waiting... DONE
+01-02 03:09:11.633  5476  5567 I wrap_puts: [SORIN]InputThread waiting... DONE
+01-02 03:10:24.980  3277  3295 I .android.diale: Waiting for a blocking GC ProfileSaver
