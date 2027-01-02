@@ -22,7 +22,7 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_dip10.py "$MF" > dipin.txt 2>&1 || true
+python3 inject_dip11.py "$MF" > dipin.txt 2>&1 || true
 cat dipin.txt
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
@@ -87,6 +87,8 @@ sleep 12
 shot 3
 sleep 15
 shot 4
+sleep 15
+shot 5
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell input tap 320 248 || true
 sleep 6
@@ -102,7 +104,14 @@ echo "=== data dirs ==="
 { timeout 60 adb shell 'ls -la /sdcard/Android/data/com.ea.gp.fifaworld/ 2>&1 | head -30'; timeout 60 adb shell 'ls -la /sdcard/Android/data/com.ea.gp.fifaworld/files/ 2>&1 | head -30'; timeout 60 adb shell 'ls -la /data/data/com.ea.gp.fifaworld/files/ 2>&1 | head -30'; } > dlog_list.txt 2>&1 || true
 cat dlog_list.txt
 : > glog.txt
-for f in $(timeout 60 adb shell 'find /sdcard/Android/data/com.ea.gp.fifaworld /data/data/com.ea.gp.fifaworld -maxdepth 3 -name "*.log" -o -maxdepth 3 -name "fifa*.txt" 2>/dev/null' | tr -d '\r'); do
+timeout 60 adb shell 'ls -la /sdcard/Android/data/com.ea.gp.fifaworld/logs/ 2>&1' >> dlog_list.txt || true
+timeout 60 adb shell 'ls -la /sdcard/Android/data/com.ea.gp.fifaworld/files/ 2>&1' >> dlog_list.txt || true
+for f in $(timeout 60 adb shell 'ls /sdcard/Android/data/com.ea.gp.fifaworld/logs/ 2>/dev/null' | tr -d '\r'); do
+  f="/sdcard/Android/data/com.ea.gp.fifaworld/logs/$f"
+  echo "===== $f" >> glog.txt
+  timeout 60 adb shell "cat '$f'" >> glog.txt 2>&1 || true
+done
+for f in $(timeout 60 adb shell 'find /sdcard/Android/data/com.ea.gp.fifaworld /data/data/com.ea.gp.fifaworld -maxdepth 3 -name "*.log" 2>/dev/null' | tr -d '\r'); do
   echo "===== $f" >> glog.txt
   timeout 60 adb shell "cat '$f'" >> glog.txt 2>&1 || true
 done
