@@ -15,7 +15,9 @@ tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 note "NAVCOPY=$(tr '\n' '|' < navcopy.txt | cut -c1-160)"
 PG=data_only/data/data/ux/flows/mainflow/gamemodes/pregame
-python3 navpriv2.py $PG/KitSelect/KitSelect.nav beginTeamExchange > dipin.txt 2>&1 || true
+MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
+python3 inject_evt.py "$MF" MainFlow EVTA > dipin.txt 2>&1 || true
+python3 inject_evt.py $PG/TeamSelect/FriendlyTeamSelect.lua FriendlyTeamSelect EVTB >> dipin.txt 2>&1 || true
 python3 inject_p.py $PG/TeamSelect/FriendlyTeamSelect.lua P1 FriendlyTeamSelect begin >> dipin.txt 2>&1 || true
 python3 inject_p.py $PG/KitSelect/KitSelect.lua P2 KitSelect wait >> dipin.txt 2>&1 || true
 python3 inject_p.py $PG/PlayMatch/Match.lua P3 Match accept >> dipin.txt 2>&1 || true
@@ -90,7 +92,7 @@ shot 8
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
-grep -i -E "Pregame|PrivateMatch|Direct IP|DIRECTIP|Invite|demangler|making connection|TeamExchange|IsHostTeam" log.txt | tail -60 > dip3.txt || true
+grep -i -E "making connection|Direct IP|DIRECTIP|PeerConnection|demangler|PrivateMatch|MatchSession" log.txt | tail -60 > dip3.txt || true
 note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-700)"
 git config user.email "ci@local"; git config user.name "ci"
 git add -A shot*.png net1.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt 2>/dev/null
