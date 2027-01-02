@@ -1,3 +1,2 @@
 QM offline_count=1 online_now=1
-MM friendly=1
-PG_PATCHED online_target=PendingPeer at 1025
+PG_MARKED FlowBranch,PlayOrSimSelect,PlayOrSim,TeamSelect,KitSelect,MatchMaking,PendingPeer,WaitingForOpponent,P2PExchange,StartMatch

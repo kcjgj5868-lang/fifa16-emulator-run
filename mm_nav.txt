@@ -41,11 +41,6 @@
 							"transitions":
 							[
 								{
-									"event":   "friendly",
-									"cond":    ["==", ".gamemode", "real"],
-									"targets": ["InitRealSeasonsMatchMaking"]
-								},
-								{
 									"event":   "seasons",
 									"cond":    ["==", ".gamemode", "fut"],
 									"targets": ["InitFUTSeasonsMatchMaking"]
