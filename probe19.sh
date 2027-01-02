@@ -15,7 +15,7 @@ tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 note "NAVCOPY=$(tr '\n' '|' < navcopy.txt | cut -c1-160)"
 PG=data_only/data/data/ux/flows/mainflow/gamemodes/pregame
-python3 navact.py $PG/PreGame.nav > dipin.txt 2>&1 || true
+python3 navpriv2.py $PG/PreGame.nav createPrivateLobby > dipin.txt 2>&1 || true
 python3 inject_p.py $PG/TeamSelect/FriendlyTeamSelect.lua P1 FriendlyTeamSelect begin >> dipin.txt 2>&1 || true
 python3 inject_p.py $PG/KitSelect/KitSelect.lua P2 KitSelect wait >> dipin.txt 2>&1 || true
 python3 inject_p.py $PG/PlayMatch/Match.lua P3 Match accept >> dipin.txt 2>&1 || true
