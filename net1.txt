@@ -1,1 +1,2 @@
-udp        0      0 0.0.0.0:50735           0.0.0.0:*                           5293/com.ea.gp.fifaworld
+tcp6      32      0 ::ffff:192.168.23:60934 ::ffff:100.63.107.2:443 CLOSE_WAIT  5864/com.ea.gp.fifaworld
+udp        0      0 0.0.0.0:53416           0.0.0.0:*                           5864/com.ea.gp.fifaworld
