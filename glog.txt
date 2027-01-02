@@ -4,4 +4,4 @@
 [000003 +0000000ms][INFO] startup: first intercepted swap; zero FIFA code patches are performed here
 [000004 +0000001ms][INFO] logging: public Documents sink ready at /storage/emulated/0/Documents/FIFA16Preview/preview.log
 [000005 +0000001ms][INFO] hook: warmup pass-through active for first 30 swaps
-[000006 +0000002ms][INFO] hook: resolved real eglSwapBuffers=0xccc04d1d
+[000006 +0000001ms][INFO] hook: resolved real eglSwapBuffers=0xd3a59d1d

@@ -4,7 +4,7 @@
 	{ 
 		"type": "friendly",
 		"gamemode": "real",
-		"flow": "offline",
+		"flow": "online",
 		"flowState": "MOTM_MATCH"
 	},
     "onEnter":
