@@ -124,6 +124,7 @@ sleep 2
 cat nc3600.txt 2>/dev/null || true
 timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
+timeout 30 adb shell "nohup screenrecord --time-limit 210 --bit-rate 1200000 --size 640x320 /sdcard/rec.mp4 >/dev/null 2>&1 &" || true
 sleep 40
 shot 0
 timeout 120 adb shell input tap 320 232 || true
@@ -139,14 +140,14 @@ timeout 120 adb shell input tap 250 103 || true
 sleep 8
 shot 2
 timeout 120 adb shell input tap 320 248 || true
-sleep 1
+sleep 3
 timeout 120 adb shell input tap 320 248 || true
-sleep 6
+sleep 3
+timeout 120 adb shell input tap 320 248 || true
+sleep 5
 shot 3
-timeout 120 adb shell input tap 320 248 || true
-sleep 1
-timeout 120 adb shell input tap 320 248 || true
-sleep 6
+timeout 120 adb shell input tap 150 305 || true
+sleep 5
 shot 4
 sleep 10
 shot 5
@@ -156,6 +157,8 @@ sleep 15
 shot 7
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net2.txt 2>/dev/null || true
+timeout 120 adb pull /sdcard/rec.mp4 rec.mp4 >/dev/null 2>&1 || true
+ls -la rec.mp4 || true
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
@@ -181,7 +184,7 @@ grep -i -E "DIP10|console|directip|unknown|command" glog.txt | tail -60 > glog_h
 cat glog_hits.txt
 timeout 60 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/files/Settings* 2>/dev/null | head -c 3000' > settings_head.txt || true
 timeout 60 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/user.ini' > userini.txt || true
-git add -A markers.txt dirlist.txt p2p_nav.txt navpatch.txt mm_nav.txt pre_nav.txt qm_nav.txt settings_head.txt userini.txt nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
+git add -A rec.mp4 markers.txt dirlist.txt p2p_nav.txt navpatch.txt mm_nav.txt pre_nav.txt qm_nav.txt settings_head.txt userini.txt nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 exit 0
