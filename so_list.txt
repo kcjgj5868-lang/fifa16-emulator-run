@@ -1,6 +1,6 @@
-/data/app/com.ea.gp.fifaworld-XlZe5rRNIcPGQ8FxzliP7g==/lib/arm/libcrashlytics.so
-/data/app/com.ea.gp.fifaworld-XlZe5rRNIcPGQ8FxzliP7g==/lib/arm/libpv.so
-/data/app/com.ea.gp.fifaworld-XlZe5rRNIcPGQ8FxzliP7g==/lib/arm/libcrashlytics-envelope.so
-/data/app/com.ea.gp.fifaworld-XlZe5rRNIcPGQ8FxzliP7g==/lib/arm/libgnustl_shared.so
-/data/app/com.ea.gp.fifaworld-XlZe5rRNIcPGQ8FxzliP7g==/lib/arm/libfifa.so
-/data/app/com.ea.gp.fifaworld-XlZe5rRNIcPGQ8FxzliP7g==/lib/arm/libnimble.so
+/data/app/com.ea.gp.fifaworld--uC8TDuPcrRKnEXzU9wOFA==/lib/arm/libcrashlytics.so
+/data/app/com.ea.gp.fifaworld--uC8TDuPcrRKnEXzU9wOFA==/lib/arm/libpv.so
+/data/app/com.ea.gp.fifaworld--uC8TDuPcrRKnEXzU9wOFA==/lib/arm/libcrashlytics-envelope.so
+/data/app/com.ea.gp.fifaworld--uC8TDuPcrRKnEXzU9wOFA==/lib/arm/libgnustl_shared.so
+/data/app/com.ea.gp.fifaworld--uC8TDuPcrRKnEXzU9wOFA==/lib/arm/libfifa.so
+/data/app/com.ea.gp.fifaworld--uC8TDuPcrRKnEXzU9wOFA==/lib/arm/libnimble.so

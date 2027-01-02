@@ -1,40 +1,40 @@
 total 2452
-drwxrwx--x  9 u0_a85 sdcard_rw   4096 2027-01-02 09:44 .
-drwxrwx--x  7 root   sdcard_rw   4096 2027-01-02 09:43 ..
-drwxrwx--x  2 u0_a85 sdcard_rw   4096 2027-01-02 09:44 FifaWorldMobile
-drwxrwx--x  2 u0_a85 sdcard_rw   4096 2027-01-02 09:43 Speech
-drwxrwx--x  9 u0_a85 sdcard_rw   4096 2027-01-02 09:43 assets
-drwxrwx--x  6 u0_a85 sdcard_rw   4096 2027-01-02 09:43 audiodata
-drwxrwx--x 13 u0_a85 sdcard_rw   4096 2027-01-02 09:43 data
+drwxrwx--x  9 u0_a85 sdcard_rw   4096 2027-01-02 10:24 .
+drwxrwx--x  7 root   sdcard_rw   4096 2027-01-02 10:23 ..
+drwxrwx--x  2 u0_a85 sdcard_rw   4096 2027-01-02 10:24 FifaWorldMobile
+drwxrwx--x  2 u0_a85 sdcard_rw   4096 2027-01-02 10:23 Speech
+drwxrwx--x  9 u0_a85 sdcard_rw   4096 2027-01-02 10:23 assets
+drwxrwx--x  6 u0_a85 sdcard_rw   4096 2027-01-02 10:23 audiodata
+drwxrwx--x 13 u0_a85 sdcard_rw   4096 2027-01-02 10:23 data
 -rw-rw----  1 u0_a85 sdcard_rw 811412 2026-09-27 12:12 eng_us.db
-drwxrwx--x  3 u0_a85 sdcard_rw   4096 2027-01-02 09:45 files
-drwxrwx--x  2 u0_a85 sdcard_rw   4096 2027-01-02 09:44 logs
+drwxrwx--x  3 u0_a85 sdcard_rw   4096 2027-01-02 10:25 files
+drwxrwx--x  2 u0_a85 sdcard_rw   4096 2027-01-02 10:24 logs
 -rw-rw----  1 u0_a85 sdcard_rw   1587 2026-10-16 04:57 platform.ini
 -rw-rw----  1 u0_a85 sdcard_rw 811412 2026-09-27 12:12 por_br.db
 -rw-rw----  1 u0_a85 sdcard_rw   2338 2026-10-16 04:50 product.ini
--rw-rw----  1 u0_a85 sdcard_rw      0 2027-01-02 09:44 replay0.bin
+-rw-rw----  1 u0_a85 sdcard_rw      0 2027-01-02 10:24 replay0.bin
 -rw-rw----  1 u0_a85 sdcard_rw 811412 2026-09-27 12:12 spa_mx.db
 -rw-rw----  1 u0_a85 sdcard_rw  14601 2025-02-19 14:30 splash_widescreen.png
--rw-rw----  1 u0_a85 sdcard_rw    373 2027-01-02 09:44 user.ini
+-rw-rw----  1 u0_a85 sdcard_rw    373 2027-01-02 10:24 user.ini
 total 488
-drwxrwx--x 3 u0_a85 sdcard_rw   4096 2027-01-02 09:45 .
-drwxrwx--x 9 u0_a85 sdcard_rw   4096 2027-01-02 09:44 ..
--rw-rw---- 1 u0_a85 sdcard_rw 482132 2027-01-02 09:45 Settings 20270102094531%Personal Settings 1
-drwxrwx--x 2 u0_a85 sdcard_rw   4096 2027-01-02 09:44 ShaderCache
--rw-rw---- 1 u0_a85 sdcard_rw      1 2027-01-02 09:44 usagesharing.dat
+drwxrwx--x 3 u0_a85 sdcard_rw   4096 2027-01-02 10:25 .
+drwxrwx--x 9 u0_a85 sdcard_rw   4096 2027-01-02 10:24 ..
+-rw-rw---- 1 u0_a85 sdcard_rw 482132 2027-01-02 10:25 Settings 20270102102548%Personal Settings 1
+drwxrwx--x 2 u0_a85 sdcard_rw   4096 2027-01-02 10:24 ShaderCache
+-rw-rw---- 1 u0_a85 sdcard_rw      1 2027-01-02 10:24 usagesharing.dat
 total 32
-drwxrwx--x 5 u0_a85 u0_a85 4096 2027-01-02 09:44 .
-drwx------ 7 u0_a85 u0_a85 4096 2027-01-02 09:44 ..
-drwx------ 5 u0_a85 u0_a85 4096 2027-01-02 09:44 .Fabric
-drwx------ 3 u0_a85 u0_a85 4096 2027-01-02 09:44 Nimble
--rw------- 1 u0_a85 u0_a85 8016 2027-01-02 09:44 cloneSettings_1244088878.json
-drwx------ 2 u0_a85 u0_a85 4096 2027-01-02 09:46 f16preview
+drwxrwx--x 5 u0_a85 u0_a85 4096 2027-01-02 10:24 .
+drwx------ 7 u0_a85 u0_a85 4096 2027-01-02 10:24 ..
+drwx------ 5 u0_a85 u0_a85 4096 2027-01-02 10:24 .Fabric
+drwx------ 3 u0_a85 u0_a85 4096 2027-01-02 10:24 Nimble
+-rw------- 1 u0_a85 u0_a85 8016 2027-01-02 10:24 cloneSettings_1244088878.json
+drwx------ 2 u0_a85 u0_a85 4096 2027-01-02 10:26 f16preview
 total 8
-drwxrwx--x 2 u0_a85 sdcard_rw 4096 2027-01-02 09:44 .
-drwxrwx--x 9 u0_a85 sdcard_rw 4096 2027-01-02 09:44 ..
+drwxrwx--x 2 u0_a85 sdcard_rw 4096 2027-01-02 10:24 .
+drwxrwx--x 9 u0_a85 sdcard_rw 4096 2027-01-02 10:24 ..
 total 488
-drwxrwx--x 3 u0_a85 sdcard_rw   4096 2027-01-02 09:45 .
-drwxrwx--x 9 u0_a85 sdcard_rw   4096 2027-01-02 09:44 ..
--rw-rw---- 1 u0_a85 sdcard_rw 482132 2027-01-02 09:45 Settings 20270102094531%Personal Settings 1
-drwxrwx--x 2 u0_a85 sdcard_rw   4096 2027-01-02 09:44 ShaderCache
--rw-rw---- 1 u0_a85 sdcard_rw      1 2027-01-02 09:44 usagesharing.dat
+drwxrwx--x 3 u0_a85 sdcard_rw   4096 2027-01-02 10:25 .
+drwxrwx--x 9 u0_a85 sdcard_rw   4096 2027-01-02 10:24 ..
+-rw-rw---- 1 u0_a85 sdcard_rw 482132 2027-01-02 10:25 Settings 20270102102548%Personal Settings 1
+drwxrwx--x 2 u0_a85 sdcard_rw   4096 2027-01-02 10:24 ShaderCache
+-rw-rw---- 1 u0_a85 sdcard_rw      1 2027-01-02 10:24 usagesharing.dat
