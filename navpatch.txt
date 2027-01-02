@@ -1,2 +1,2 @@
 QM offline_count=1 online_now=1
-PG_MARKED FlowBranch,PlayOrSimSelect,PlayOrSim,TeamSelect,KitSelect,MatchMaking,PendingPeer,WaitingForOpponent,P2PExchange,StartMatch
+PG_ONLINE_WAIT_ADDED states=8
