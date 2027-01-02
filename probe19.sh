@@ -9,32 +9,13 @@ timeout 60 adb shell setenforce 0 || true
 timeout 60 adb shell input keyevent 82 || true
 timeout 60 adb shell wm dismiss-keyguard || true
 timeout 60 adb shell svc power stayon true || true
-SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-BT=$(ls -d $SDK/build-tools/*/ 2>/dev/null | tail -1)
-echo "BT=$BT"
-echo "=== repackage apk with patched libfifa.so ==="
+echo "=== extract and patch libfifa.so ==="
 rm -rf apkwork; mkdir -p apkwork
-unzip -q app.apk -d apkwork || echo UNZIP_FAIL
-ls apkwork/lib/ 2>/dev/null
+unzip -o -q app.apk lib/armeabi-v7a/libfifa.so -d apkwork || echo UNZIP_FAIL
+ls -l apkwork/lib/armeabi-v7a/libfifa.so 2>/dev/null
 python3 patch_so2.py apkwork/lib/armeabi-v7a/libfifa.so libfifa_patched.so > patchdoc.txt 2>&1 || echo PATCH_FAIL
 cat patchdoc.txt
-cp -f libfifa_patched.so apkwork/lib/armeabi-v7a/libfifa.so
-( cd apkwork && zip -q -r -X ../app_mod.apk . ) || echo ZIP_FAIL
-zip -q -0 app_mod.apk lib/armeabi-v7a/libfifa.so || echo ZIP0_FAIL
-ls -l app_mod.apk
-if [ -n "$BT" ]; then
-  "${BT}zipalign" -f -p 4 app_mod.apk app_aligned.apk || echo ALIGN_FAIL
-else
-  cp app_mod.apk app_aligned.apk
-fi
-keytool -genkeypair -keystore ks.jks -storepass android -keypass android -alias a -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=a" > keytool.txt 2>&1 || echo KEYTOOL_FAIL
-if [ -n "$BT" ]; then
-  "${BT}apksigner" sign --ks ks.jks --ks-pass pass:android --key-pass pass:android --out app_signed.apk app_aligned.apk > sign.txt 2>&1 || echo SIGN_FAIL
-else
-  cp app_aligned.apk app_signed.apk
-fi
-ls -l app_signed.apk 2>/dev/null || cp app_aligned.apk app_signed.apk
-rm -rf apkwork
+note "PATCH=$(grep -c AFTER patchdoc.txt)"
 echo "=== prep data ==="
 mkdir -p obb_only data_only
 tar -xf pack.tar -C obb_only obb || true
@@ -66,20 +47,26 @@ CONNECTION_TIMEOUT=5
 INI
 timeout 120 adb push user_sel.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
 timeout 60 adb shell 'chmod -R 777 /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld' || true
+echo "=== install original apk ==="
 timeout 120 adb uninstall com.ea.gp.fifaworld || true
-timeout 400 adb install -r app_signed.apk 2>&1 | tail -2
+timeout 400 adb install -r app.apk 2>&1 | tail -2
 timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
 timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
+echo "=== patch installed lib in place ==="
+LIB=$(timeout 60 adb shell "find /data/app -name libfifa.so -path '*arm*' 2>/dev/null | head -1" | tr -d '\r')
+echo "LIB=$LIB"
+note "LIB=$LIB"
+timeout 120 adb push libfifa_patched.so /data/local/tmp/libfifa.so || true
+timeout 60 adb shell "cat /data/local/tmp/libfifa.so > $LIB" || echo COPY_FAIL
+timeout 60 adb shell "chmod 644 $LIB" || true
+timeout 60 adb shell "md5sum $LIB" > libmd5.txt 2>&1 || true
+cat libmd5.txt
+note "LIBMD5=$(cat libmd5.txt | tr -d '\n' | cut -c1-80)"
+echo "=== run ==="
 timeout 60 adb logcat -c || true
 timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
 sleep 75
-timeout 120 adb shell input tap 337 220 || true
-sleep 10
-timeout 120 adb shell input tap 208 138 || true
-sleep 2
-timeout 120 adb shell input tap 320 271 || true
-sleep 14
 shot 1
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell input tap 320 248 || true
@@ -89,14 +76,10 @@ timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
-grep -i -E "console|DIRECTIP|Direct IP|PrivateMatch" log.txt | tail -30 > dip3.txt || true
+grep -i -E "making connection|Direct IP|DIRECTIP|console|PrivateMatch|PeerConnection" log.txt | tail -40 > dip3.txt || true
 note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-400)"
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt keytool.txt sign.txt 2>/dev/null
+git add -A shot*.png net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
-python3 - <<'PYOUT'
-notes=[l for l in open('/tmp/probe16.txt').read().strip().split('\n') if l]
-print('::notice title=SUMMARY::%s' % (' || '.join(notes))[:1200])
-PYOUT
 exit 0
