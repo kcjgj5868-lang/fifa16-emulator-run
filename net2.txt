@@ -1,2 +1,1 @@
-tcp6       0      0 ::ffff:192.168.23:58746 ::ffff:23.46.228.134:80 ESTABLISHED 5503/com.ea.gp.fifaworld
-udp        0      0 0.0.0.0:44608           0.0.0.0:*                           5503/com.ea.gp.fifaworld
+udp        0      0 0.0.0.0:44895           0.0.0.0:*                           5466/com.ea.gp.fifaworld
