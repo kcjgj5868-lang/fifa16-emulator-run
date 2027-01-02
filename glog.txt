@@ -1,0 +1,7 @@
+===== /data/data/com.ea.gp.fifaworld/files/f16preview/preview_internal.log
+[000001 +0000000ms][INFO] ========== FIFA16 Preview session start ==========
+[000002 +0000001ms][INFO] build=player-preview-proxy-v7.11-gpuautodual-direct renderer=direct-compat/4worker/v4pack/native-input infoLogs=on
+[000003 +0000001ms][INFO] startup: first intercepted swap; zero FIFA code patches are performed here
+[000004 +0000002ms][INFO] logging: public Documents sink ready at /storage/emulated/0/Documents/FIFA16Preview/preview.log
+[000005 +0000002ms][INFO] hook: warmup pass-through active for first 30 swaps
+[000006 +0000019ms][INFO] hook: resolved real eglSwapBuffers=0x875e2d1d
