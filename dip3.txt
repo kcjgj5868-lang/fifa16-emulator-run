@@ -1,6 +1,10 @@
-01-02 03:09:06.503  2838  2858 I putmethod.lati: Waiting for a blocking GC ProfileSaver
-01-02 03:09:10.844  5476  5566 I wrap_puts: [SORIN]FEThread waiting for other threads...
-01-02 03:09:10.844  5476  5567 I wrap_puts: [SORIN]InputThread waiting for other threads...
-01-02 03:09:11.633  5476  5566 I wrap_puts: [SORIN]FEThread waiting... DONE
-01-02 03:09:11.633  5476  5567 I wrap_puts: [SORIN]InputThread waiting... DONE
-01-02 03:10:24.980  3277  3295 I .android.diale: Waiting for a blocking GC ProfileSaver
+01-02 03:23:37.391  5333  5432 I wrap_puts: [SORIN]FEThread waiting for other threads...
+01-02 03:23:37.391  5333  5433 I wrap_puts: [SORIN]InputThread waiting for other threads...
+01-02 03:23:38.041  5333  5432 I wrap_puts: [SORIN]FEThread waiting... DONE
+01-02 03:23:38.045  5333  5433 I wrap_puts: [SORIN]InputThread waiting... DONE
+01-02 03:23:46.696  3286  5571 D DownloadManager: [1] Finished with status WAITING_TO_RETRY
+01-02 03:25:17.398  5333  5430 I F16Preview: draw: slot=2 waiting for preview runtime
+01-02 03:25:17.398  5333  5430 I F16Preview: draw: slot=3 waiting for preview runtime
+01-02 03:25:33.150  5333  5430 I F16Preview: draw: slot=1 waiting for preview runtime
+01-02 03:25:33.150  5333  5430 I F16Preview: draw: slot=4 waiting for preview runtime
+01-02 03:26:21.658  3286  5901 D DownloadManager: [1] Finished with status WAITING_TO_RETRY
