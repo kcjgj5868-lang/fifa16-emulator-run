@@ -31,7 +31,11 @@ print('NAV_FLIPPED')
 PYN
 cat navflip.txt
 note "NAVFLIP=$(tr '\n' '|' < navflip.txt | cut -c1-150)"
-python3 inject_kit.py data_only/data/data/ux/flows/mainflow/gamemodes/pregame/KitSelect/KitSelect.lua > kit.txt 2>&1 || true
+MMF=data_only/data/data/ux/flows/mainflow/gamemodes/pregame/matchmaking/matchmaking.nav
+python3 navfriendly.py "$MMF" > navfriend.txt 2>&1 || true
+cat navfriend.txt
+note "NAVFRIEND=$(tr '\n' '|' < navfriend.txt | cut -c1-150)"
+python3 inject_friendly.py data_only/data/data/ux/flows/mainflow/gamemodes/pregame/TeamSelect/FriendlyTeamSelect.lua > kit.txt 2>&1 || true
 cat kit.txt
 note "KIT=$(tr '\n' '|' < kit.txt | cut -c1-120)"
 LF=data_only/data/data/ux/flows/mainflow/gamemodes/MainMenu/MainHub.lua
@@ -44,6 +48,12 @@ timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || 
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
 rm -rf data_only
 cat > user_sel.ini <<'INI'
+[LOGGING]
+FILENAME=fifa
+FLUSH_FILE=1
+FILEONLY_CHANNELS=""
+ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gameplay|DirtySock|EAStore|FE|File|LUA"
+
 [ONLINE]
 SERVERS=10.0.2.2
 SERVERPORT=25200
@@ -96,11 +106,15 @@ shot 8
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
-grep -i -E "INJECT|lua|mainflow|error" log.txt | tail -30 > l1.txt || true
+timeout 60 adb shell cat /sdcard/fr.txt > fr.txt 2>/dev/null || true
+grep -i -E "INJECT|lua|mainflow|error" log.txt | tail -40 > l1.txt || true
 note "LOGHITS=$(tr '\n' '|' < l1.txt | cut -c1-700)"
+grep -i -E "P2P|TeamExchange|MatchMaking|socket|DirtySock|Victory|Peer|directip|Exchange" log.txt | tail -60 > l2.txt || true
+note "NETLOG=$(tr '\n' '|' < l2.txt | cut -c1-900)"
+note "FRFILE=$(tr '\n' '|' < fr.txt | cut -c1-200)"
 ls -l shot*.png
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt l1.txt pid1.txt inj.txt navcopy.txt navflip.txt kit.txt 2>/dev/null
+git add -A shot*.png log.txt l1.txt l2.txt fr.txt pid1.txt inj.txt navcopy.txt navflip.txt navfriend.txt kit.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'

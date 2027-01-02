@@ -2,7 +2,9 @@ import struct, sys, os
 OBB, DEST = sys.argv[1], sys.argv[2]
 WANT = ['data\\ux\\flows\\mainflow\\gamemodes\\fut\\pregame\\pregame.nav',
         'data\\ux\\flows\\mainflow\\gamemodes\\pregame\\p2pexchange\\p2pexchange.nav',
-        'data\\ux\\flows\\mainflow\\gamemodes\\fut\\play\\play.nav']
+        'data\\ux\\flows\\mainflow\\gamemodes\\fut\\play\\play.nav',
+        'data\\ux\\flows\\mainflow\\gamemodes\\pregame\\matchmaking\\matchmaking.nav',
+        'data\\ux\\flows\\mainflow\\gamemodes\\pregame\\matchmaking\\checkwifi.nav']
 f = open(OBB, 'rb')
 head = f.read(16)
 assert head[:4] == b'BIG4'
