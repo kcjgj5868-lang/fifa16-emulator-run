@@ -12,7 +12,7 @@ for p in ports:
         open('nc3600.txt', 'a').write('bind_fail %d %s\n' % (p, e))
 out = open('nc3600.txt', 'a', buffering=1)
 out.write('listening on %s\n' % ports)
-end = time.time() + 300
+end = time.time() + 460
 while time.time() < end:
     try:
         r, _, _ = select.select(socks, [], [], 1.0)

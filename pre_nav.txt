@@ -1,0 +1,485 @@
+{
+    "name": "Pregame",
+    "type": "parallel",
+    "onEnter":
+    [
+        ["set", ["flow", ".flow"]],
+        ["substateChange", ["PREGAME"]],
+        ["resetTeamsAndKits"],
+        ["setNavigationBarNavContext", [".gamemode", ".flow", ".type"]]
+    ],
+    "onExit":
+    [
+        ["resetNavigationBarNavContext"]
+    ],
+    "states":
+    [
+        {
+            "name": "FlowBranch",
+            "states":
+            [
+                {
+                    "name": "Squad",
+                    "type": "external",
+                    "file": "/flows/mainflow/gamemodes/fut/club/squad/squad.nav",
+                    "outputs":
+                    {
+                        "out_back":    "ExitPregame",
+                        "out_advance": "PlayOrSimSelect"
+                    }
+                },
+				{
+					"name": "PlayOrSimSelect",
+					"onEnter":
+					[
+						["invoke", [".flow"]]
+					],
+				  "transitions":
+					[
+						{
+							"event":   "offline",
+							"targets": ["PlayOrSim"]
+						},
+						{
+							"event":   "online",
+							"targets": ["TeamSelect"]
+						}
+					]
+				},
+				{
+					"name": "PlayOrSim",
+					"type": "external",
+					"file": "/flows/mainflow/gamemodes/pregame/playorsim/playorsim.nav",
+					"outputs":
+					{
+						"out_back":    		"ExitPregame",
+						"out_sim_match":	"SimulateMatch",
+						"out_advance": 		"KitSelect"
+					}
+				},
+				{
+					"name": "SimulateMatch",
+					"type": "external",
+					"file": "/flows/mainflow/gamemodes/fut/simulation/simulation.nav",
+					"outputs":
+					{
+						"out_back":    		"ExitPregameSimulation"
+					}
+				},
+                {
+                    "name": "TeamSelect",
+                    "states":
+                    [
+                        {
+                            "type": "external",
+                            "file": "/flows/mainflow/gamemodes/pregame/teamselect/teamselect.nav",
+                            "outputs":
+                            {
+                                "out_back":    "RedirectTeamSelectExit",
+                                "out_advance": "RedirectTeamSelectAdvance"
+                            }
+                        },
+                        {
+                            "name": "RedirectTeamSelectExit",
+                            "onEnter":
+                            [
+                                ["invoke", [".flow"]]
+                            ],
+                            "transitions":
+                            [
+                                {
+                                    "event":   "offline",
+                                    "targets": ["ExitPregame"]
+                                },
+                                {
+                                    "event":   "online",
+                                    "cond":    ["==", ".type", "friendly"],
+                                    "targets": ["ExitPregameFriendly"]
+                                },
+                                {
+                                    "event":   "online",
+                                    "targets": ["ExitPregame"]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "RedirectTeamSelectAdvance",
+                            "onEnter":
+                            [
+                                ["invoke", [".flow"]]
+                            ],
+                            "transitions":
+                            [
+                                {
+                                    "event":   "offline",
+                                    "targets": ["KitSelect"]
+                                },
+                                {
+                                    "event":   "online",
+                                    "cond":    ["==", ".type", "seasons"],
+                                    "targets": ["MatchMaking"]
+                                },
+                                {
+                                    "event":   "online",
+                                    "cond":    ["==", ".type", "friendly"],
+                                    "targets": ["PendingPeer"]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "KitSelect",
+                    "states":
+                    [
+                        {
+                            "type": "external",
+                            "file": "/flows/mainflow/gamemodes/pregame/kitselect/kitselect.nav",
+                            "outputs":
+                            {
+                                "out_back":    "RedirectKitSelectExit",
+                                "out_advance": "RedirectKitSelectAdvance"
+                            }
+                        },
+                        {
+                            "name": "RedirectKitSelectExit",
+                            "onEnter":
+                            [
+                                ["invoke", [".flow"]]
+                            ],
+                            "transitions":
+                            [
+                                {
+                                    "event":   "offline",
+									"let":   { "fromScreen": "kitselect" },
+                                    "targets": ["PlayOrSim"]
+                                },
+                                {
+                                    "event":   "online",
+									"let":   { "fromScreen": "kitselect" },
+                                    "targets": ["ExitPregame"]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "RedirectKitSelectAdvance",
+                            "onEnter":
+                            [
+                                ["invoke", [".flow"]]
+                            ],
+                            "transitions":
+                            [
+                                {
+                                    "event":   "offline",
+                                    "targets": ["StartMatch"]
+                                },
+                                {
+                                    "event":   "online",
+                                    "targets": ["StartMatch"]
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "MatchMaking",
+                    "type": "external",
+                    "file": "/flows/mainflow/gamemodes/pregame/matchmaking/matchmaking.nav",
+                    "outputs":
+                    {
+                        "out_next_flow": "KitSelect",
+                        "out_exit_flow": "ExitPregame"
+                    }
+                },
+                {
+                    "name": "PendingPeer",
+                    "onEnter":
+                    [
+                        ["loadPopup",
+                            [
+                                {
+                                    "title":      "LTXT_INV_WAITING_POPUP_TITLE",
+                                    "message":    "LTXT_INV_WAITING_POPUP_BODY",
+                                    "autoEscape": false,
+                                    "buttons":
+                                    [
+                                        {
+                                            "label": "LTXT_CMN_CANCEL",
+                                            "clickEvents":
+                                            [
+                                                "array",
+                                                "evt_cancel_waiting"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        ],
+                        ["beginPrivateMatchFlow"]
+                    ],
+                    "onExit":
+                    [
+                        ["unloadPopup"]
+                    ],
+                    "transitions":
+                    [
+                        {
+                            "event":   "evt_cancel_waiting",
+                            "targets": ["ExitPregameFriendly"]
+                        }
+                    ],
+                    "states":
+                    [
+                        {
+                            "name": "WaitingForOpponent",
+                            "onEnter":
+                            [
+                                ["informWaitingOnOpponent"]
+                            ],
+                            "onExit":
+                            [
+
+                            ],
+                            "transitions":
+                            [
+                                {
+                                    "event":   "evt_on_opponent_ready",
+                                    "targets": ["P2PExchange"]
+                                },
+                                {
+                                    "event":   "evt_direct_ip_failed",
+                                    "targets": ["ExitPregameFriendly"]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "P2PExchange",
+                            "type": "external",
+                            "file": "/flows/mainflow/gamemodes/pregame/p2pexchange/p2pexchange.nav",
+                            "outputs":
+                            {
+                                "out_p2p_exchange_success": "KitSelect",
+                                "out_p2p_exchange_fail":    "ExitPregame"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "StartMatch",
+                    "onEnter":
+                    [
+                        ["commitKitSelect"],
+                        ["createFUTMatch"],
+                        ["invoke", ["evt_start_match"]]
+                    ],
+                    "transitions":
+                    [
+                        {
+                            "event":   "evt_start_match",
+                            "let":     { "flow": ".flow" },
+                            "targets": ["out_ingame_flow"]
+                        }
+                    ]
+                },
+                {
+                    "name": "ExitPregame",
+                    "onEnter":
+                    [
+                        ["substateChange", ["SUBSTATE_NONE"]],
+                        ["invoke", ["evt_exit_pregame"]]
+                    ],
+                    "transitions":
+                    [
+                        {
+                            "event":   "evt_exit_pregame",
+                            "targets": ["out_exit"]
+                        }
+                    ]
+                },
+				{
+                    "name": "ExitPregameSim",
+                    "onEnter":
+                    [
+                        ["substateChange", ["SUBSTATE_NONE"]],
+                        ["invoke", ["evt_exit_pregame"]]
+                    ],
+                    "transitions":
+                    [
+                        {
+                            "event":   "evt_exit_pregame",
+                            "targets": ["out_exit_sim"]
+                        }
+                    ]
+                },
+                {
+                    "name": "ExitPregameFriendly",
+                    "onEnter":
+                    [
+                        ["cancelPrivateMatch"],
+                        ["invoke", ["evt_exit_pregamefriendly"]]
+                    ],
+                    "transitions":
+                    [
+                        {
+                            "event":   "evt_exit_pregamefriendly",
+                            "targets": ["ExitPregame"]
+                        }
+                    ]
+                },
+				{
+					"name": "ExitPregameSimulation",
+					"states":
+                    [
+                        {
+                            "name": "StartExitSimulationFlow",
+                            "onEnter":
+                            [
+                                ["showFEUI"]
+                            ],
+							"transitions":
+							[
+								{
+									"event":   "evt_on_show_fe_ui_complete",
+									"targets": ["ExitSimulation"]
+								}
+							]
+                        },
+						{
+							"name": "ExitSimulation",
+							"onEnter":
+							[
+                               ["invoke", ["evt_exit_pregamesimulation"]]
+                            ],
+							"transitions":
+							[
+								{
+									"event":   "evt_exit_pregamesimulation",
+									"targets": ["ExitPregameSim"]
+								}
+							]
+						}
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "WarningBranch",
+            "states":
+            [
+                {
+                    "transitions":
+                    [
+                        {
+                            "event":   "evt_to_pregame_warning_idle",
+                            "targets": ["WarningIdle"]
+                        },
+                        {
+                            "event":   "evt_force_exit",
+                            "targets": ["ForceExit"]
+                        }
+                    ],
+                    "states":
+                    [
+                        {
+                            "name": "WarningIdle",
+                            "transitions":
+                            [
+                                {
+                                    "event":   "evt_p2p_disconnect",
+                                    "targets": ["P2PDisconnect"]
+                                },
+                                {
+                                    "event":   "evt_on_invite_expired",
+                                    "targets": ["InviteExpired"]
+                                },
+                                {
+                                    "event":   "evt_direct_ip_failed",
+                                    "cond":    ["==", ".type", "friendly"],
+                                    "targets": ["P2PDisconnect"]
+                                }
+                            ]
+                        },
+                        {
+                            "name": "P2PDisconnect",
+                            "onEnter":
+                            [
+                                ["showWarning",
+                                    [
+                                        {
+                                            "title":      "LTXT_POP_P2P_DISCONNECT",
+                                            "message":    "LTXT_POP_P2P_DISCONNECT_MESSAGE",
+                                            "buttons":
+                                            [
+                                                {
+                                                    "label": "LTXT_PREMATCH_EXIT_SESSION",
+                                                    "clickEvents":
+                                                    [
+                                                        "array",
+                                                        "evt_force_exit"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            ],
+                            "onExit":
+                            [
+                                ["hideWarning"],
+                                ["unloadPopup"]
+                            ]
+                        },
+                        {
+                            "name": "InviteExpired",
+                            "onEnter":
+                            [
+                                ["hideOverlays"],
+                                ["showWarning",
+                                    [
+                                        {
+                                            "title":      "LTXT_INV_INVITE_EXPIRED_POPUP_TITLE",
+                                            "message":    "LTXT_INV_INVITE_EXPIRED_POPUP_BODY",
+                                            "autoEscape": false,
+                                            "buttons":
+                                            [
+                                                {
+                                                    "label": "LTXT_PREMATCH_EXIT_SESSION",
+                                                    "clickEvents":
+                                                    [
+                                                        "array",
+                                                        "evt_force_exit"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                ]
+                            ],
+                            "onExit":
+                            [
+                                ["hideWarning"]
+                            ]
+                        },
+                        {
+                            "name": "ForceExit",
+                            "onEnter":
+                            [
+                                ["cancelPrivateMatch"],
+                                ["hideOverlays"],
+                                ["substateChange", ["SUBSTATE_NONE"]],
+                                ["invoke", ["evt_redirect_force_exit"]]
+                            ],
+                            "transitions":
+                            [
+                                {
+                                    "event":   "evt_redirect_force_exit",
+                                    "targets": ["out_exit"]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

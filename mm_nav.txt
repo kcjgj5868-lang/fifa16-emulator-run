@@ -1,0 +1,254 @@
+{
+	"name": "MatchMakingFlow",
+    "states":
+    [
+		{
+			"name": "CheckWifi",
+			"type": "external",
+			"file": "/flows/mainflow/gamemodes/pregame/matchmaking/checkwifi.nav",
+			"outputs":
+			{
+				"out_wifi_connected": "MatchMaking",
+				"out_wifi_not_connected": "out_exit_flow"
+			}
+		},
+		{
+			"name": "MatchMaking",
+			"onEnter":
+			[
+				["loadOverlay", ["/flows/mainflow/gamemodes/pregame/matchmaking/MatchMaking.vvm"]],
+				["set", ["frequency", "1"]],
+				["setPollingFrequency", [".frequency"]]
+			],
+			"onExit":
+			[
+				["set", ["frequency", "0"]],
+				["setPollingFrequency", [".frequency"]],
+				["unloadOverlay"]
+			],
+			"states":
+			[
+				{
+					"name": "InitMatchMaking",
+					"states":
+					[
+						{
+							"name": "RedirectInitMatchMaking",
+							"onEnter":
+							[
+								["invoke", [".type"]]
+							],
+							"transitions":
+							[
+								{
+									"event":   "seasons",
+									"cond":    ["==", ".gamemode", "fut"],
+									"targets": ["InitFUTSeasonsMatchMaking"]
+								},
+								{
+									"event":   "seasons",
+									"cond":    ["==", ".gamemode", "real"],
+									"targets": ["InitRealSeasonsMatchMaking"]
+								}
+							]
+						},
+						{
+							"name": "InitFUTSeasonsMatchMaking",
+							"onEnter":
+							[
+								["initializeFutOnlineSeasonsMatchmaking"],
+								["sendVictoryMatchMakingData"],
+								["forceMatchEnabledToggle"]
+							],
+							"transitions":
+							[
+								{
+									"event":   "evt_force_match_disabled",
+									"targets": ["Searching"]
+								},
+								{
+									"event":   "evt_force_match_enabled",
+									"targets": ["P2PExchange"]
+								}
+							]
+						},
+						{
+							"name": "InitRealSeasonsMatchMaking",
+							"onEnter":
+							[
+								["initializeRealModeMatchmaking"],
+								["sendVictoryMatchMakingData"],
+								["forceMatchEnabledToggle"]
+							],
+							"transitions":
+							[
+								{
+									"event":   "evt_force_match_disabled",
+									"targets": ["Searching"]
+								},
+								{
+									"event":   "evt_force_match_enabled",
+									"targets": ["P2PExchange"]
+								}
+							]
+						}
+					]
+				},
+				{
+					"name": "Searching",
+					"onEnter":
+					[
+						["beginMatchMaking"]
+					],
+					"transitions":
+					[
+						{
+							"event":   "evt_cancel_matchmaking",
+							"targets": ["Cancel"]
+						},
+						{
+							"event":   "evt_join_queue_failed",
+							"targets": ["JoinQueueFailed"]
+						},
+						{
+							"event":   "evt_user_not_qualified",
+							"targets": ["UserNotQualified"]
+						},				
+						{
+							"event":   "evt_direct_ip_failed",
+							"targets": ["Searching"]
+						},				
+						{
+							"event":   "evt_p2p_disconnect",
+							"targets": ["Searching"]
+						},
+						{
+							"event":   "evt_match_making_completed",
+							"targets": ["P2PExchange"]
+						},
+						{
+							"event":   "evt_team_exchange_failure",
+							"targets": ["Searching"]				
+						}
+					]
+				},
+				{
+					"name": "Cancel",
+					"onEnter":
+					[
+						["invoke", ["evt_exit_flow"]],
+						["cancelMatchMaking"]
+					],
+					"transitions":
+					[
+						{
+							"event":   "evt_exit_flow",
+							"targets": ["out_exit_flow"]
+						}
+					]
+				},
+				{
+					"name": "JoinQueueFailed",
+					"onEnter":
+					[
+						["showWarning",
+							[
+								{
+									"title":      "LTXT_ERROR_MATCHMAKING_FAILED_TITLE",
+									"message":    "LTXT_ERROR_MATCHMAKING_FAILED_BODY",
+									"autoEscape": false,
+									"buttons":
+									[
+										{
+											"label": "LTXT_CMN_OK",
+											"clickEvents":
+											[
+												"array",
+												"evt_exit_flow"
+											]
+										}
+									]
+								}
+							]
+						]
+					],
+					"onExit":
+					[
+						["hideWarning"]
+					],
+					"transitions":
+					[
+						{
+							"event":   "evt_exit_flow",
+							"targets": ["out_exit_flow"]
+						}
+					]
+				},
+				{
+					"name": "UserNotQualified",
+					"onEnter":
+					[
+						["showWarning",
+							[
+								{
+									"title":      "LTXT_ERROR_MATCHMAKING_USER_NOT_QUALIFIED_TITLE",
+									"message":    "LTXT_ERROR_MATCHMAKING_USER_NOT_QUALIFIED_BODY",
+									"autoEscape": false,
+									"buttons":
+									[
+										{
+											"label": "LTXT_CMN_OK",
+											"clickEvents":
+											[
+												"array",
+												"evt_exit_flow"
+											]
+										}
+									]
+								}
+							]
+						]
+					],
+					"onExit":
+					[
+						["hideWarning"]
+					],
+					"transitions":
+					[
+						{
+							"event":   "evt_exit_flow",
+							"targets": ["out_exit_flow"]
+						}
+					]
+				},		
+				{
+					"name": "Success",
+					"onEnter":
+					[
+						["invoke", ["evt_hide_popup"]],
+						["invoke", ["evt_to_next_flow"]]
+					],
+					"transitions":
+					[
+						{
+							"event":   "evt_to_next_flow",
+							"targets": ["out_next_flow"]
+						}
+					]
+				},
+				{
+					"name": "P2PExchange",
+					"type": "external",
+					"file": "/flows/mainflow/gamemodes/pregame/p2pexchange/p2pexchange.nav",
+					"outputs":
+					{
+						"out_p2p_exchange_success": "Success",
+						"out_p2p_exchange_fail":    "Searching"
+					}
+				}
+			]
+		}
+	]
+	
+    
+}
