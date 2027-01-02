@@ -22,6 +22,15 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 python3 copy_nav2.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 python3 patch_navs.py data_only > navpatch.txt 2>&1 || true
+PD=data_only/data/data/ux/flows/mainflow/gamemodes/fut/pregame
+MD=data_only/data/data/ux/flows/mainflow/gamemodes/pregame/matchmaking
+{ echo "=== pregame dir"; ls -la "$PD" 2>&1 | head -30; echo "=== matchmaking dir"; ls -la "$MD" 2>&1 | head -20; echo "=== p2p"; ls -la data_only/data/data/ux/flows/mainflow/gamemodes/pregame/p2pexchange/ 2>&1 | head -20; } > dirlist.txt 2>&1 || true
+cat dirlist.txt
+cat data_only/data/data/ux/flows/mainflow/gamemodes/pregame/p2pexchange/p2pexchange.nav > p2p_nav.txt 2>/dev/null || true
+python3 inject_markers.py "$PD" > markers.txt 2>&1 || true
+python3 inject_markers.py "$MD" >> markers.txt 2>&1 || true
+cat markers.txt
+
 cat navpatch.txt
 cat data_only/data/data/ux/flows/mainflow/gamemodes/pregame/matchmaking/matchmaking.nav > mm_nav.txt 2>/dev/null || true
 cat data_only/data/data/ux/flows/mainflow/gamemodes/fut/pregame/pregame.nav > pre_nav.txt 2>/dev/null || true
@@ -129,14 +138,17 @@ shot 1
 timeout 120 adb shell input tap 250 103 || true
 sleep 8
 shot 2
+timeout 120 adb shell input tap 183 308 || true
 sleep 8
 shot 3
-sleep 10
+sleep 8
 shot 4
-sleep 15
+sleep 10
 shot 5
-sleep 15
+sleep 12
 shot 6
+sleep 15
+shot 7
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net2.txt 2>/dev/null || true
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
@@ -164,7 +176,7 @@ grep -i -E "DIP10|console|directip|unknown|command" glog.txt | tail -60 > glog_h
 cat glog_hits.txt
 timeout 60 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/files/Settings* 2>/dev/null | head -c 3000' > settings_head.txt || true
 timeout 60 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/user.ini' > userini.txt || true
-git add -A navpatch.txt mm_nav.txt pre_nav.txt qm_nav.txt settings_head.txt userini.txt nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
+git add -A markers.txt dirlist.txt p2p_nav.txt navpatch.txt mm_nav.txt pre_nav.txt qm_nav.txt settings_head.txt userini.txt nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 exit 0
