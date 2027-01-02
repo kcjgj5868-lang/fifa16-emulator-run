@@ -33,7 +33,7 @@ MMF=data_only/data/data/ux/flows/mainflow/gamemodes/pregame/matchmaking/matchmak
 python3 navfriendly.py "$MMF" > navfriend.txt 2>&1 || true
 note "NAVFRIEND=$(tr '\n' '|' < navfriend.txt | cut -c1-150)"
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_console2.py "$MF" > dipin.txt 2>&1 || true
+python3 inject_console3.py "$MF" > dipin.txt 2>&1 || true
 cat dipin.txt
 note "DIPIN=$(tr '\n' '|' < dipin.txt | cut -c1-150)"
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
@@ -72,6 +72,10 @@ sleep 2
 timeout 120 adb shell input tap 320 271 || true
 sleep 14
 shot 1
+sleep 1
+timeout 60 adb shell input tap 320 248 || true
+sleep 4
+shot 1b
 timeout 60 adb shell cat /sdcard/Android/data/com.ea.gp.fifaworld/dip.txt > dip1.txt 2>/dev/null || true
 note "DIP1=$(tr '\n' '|' < dip1.txt | cut -c1-800)"
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "25200|udp|UDP"' > net1.txt 2>/dev/null || true
