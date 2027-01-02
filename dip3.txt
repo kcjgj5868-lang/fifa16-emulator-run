@@ -1,0 +1,14 @@
+01-02 00:46:33.551  2158  3289 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 00:46:33.551  2158  3289 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):2)
+01-02 00:46:33.551  2158  3289 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+01-02 00:46:33.577  2158  3289 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 00:46:33.577  2158  3289 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):2)
+01-02 00:46:33.577  2158  3289 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+01-02 00:46:33.838  2158  3289 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 00:46:33.839  2158  3289 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):2)
+01-02 00:46:33.839  2158  3289 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+01-02 00:46:33.861  2158  3289 W Conscrypt: Could not set socket write timeout: java.net.SocketException: Socket closed
+01-02 00:46:33.862  2158  3289 W Conscrypt: 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):2)
+01-02 00:46:33.862  2158  3289 W Conscrypt: 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414022@20.24.14 (040700-319035315):0)
+01-02 00:47:25.750  1989  2915 W DnsTlsSocket: SSL_connect error 5, errno=111
+01-02 00:47:33.416  1989  3788 W DnsTlsSocket: SSL_connect error 5, errno=111
