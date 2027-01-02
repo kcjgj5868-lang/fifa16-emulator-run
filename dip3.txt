@@ -1,8 +1,8 @@
-01-02 02:36:25.249  5612  5692 I wrap_puts: [SORIN]FEThread waiting for other threads...
-01-02 02:36:25.250  5612  5693 I wrap_puts: [SORIN]InputThread waiting for other threads...
-01-02 02:36:25.816  5612  5693 I wrap_puts: [SORIN]InputThread waiting... DONE
-01-02 02:36:25.817  5612  5692 I wrap_puts: [SORIN]FEThread waiting... DONE
-01-02 02:38:04.881  5612  5690 I F16Preview: draw: slot=2 waiting for preview runtime
-01-02 02:38:04.881  5612  5690 I F16Preview: draw: slot=3 waiting for preview runtime
-01-02 02:38:20.562  5612  5690 I F16Preview: draw: slot=1 waiting for preview runtime
-01-02 02:38:20.562  5612  5690 I F16Preview: draw: slot=4 waiting for preview runtime
+01-02 02:53:31.178  5325  5416 I wrap_puts: [SORIN]FEThread waiting for other threads...
+01-02 02:53:31.183  5325  5417 I wrap_puts: [SORIN]InputThread waiting for other threads...
+01-02 02:53:32.508  5325  5416 I wrap_puts: [SORIN]FEThread waiting... DONE
+01-02 02:53:32.509  5325  5417 I wrap_puts: [SORIN]InputThread waiting... DONE
+01-02 02:55:11.077  5325  5414 I F16Preview: draw: slot=2 waiting for preview runtime
+01-02 02:55:11.077  5325  5414 I F16Preview: draw: slot=3 waiting for preview runtime
+01-02 02:55:27.012  5325  5414 I F16Preview: draw: slot=4 waiting for preview runtime
+01-02 02:55:27.043  5325  5414 I F16Preview: draw: slot=1 waiting for preview runtime
