@@ -1,0 +1,10 @@
+01-02 00:14:54.344  5435  5506 E Nimble  : 	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+01-02 00:14:55.348  5435  5472 E Nimble  : 	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+01-02 00:14:57.353  5435  5484 E Nimble  : 	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+01-02 00:15:01.364  5435  5484 E Nimble  : 	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+01-02 00:15:09.376  5435  5506 E Nimble  : 	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+01-02 00:15:25.385  5435  5484 E Nimble  : 	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+01-02 00:15:46.340  1949  2955 W DnsTlsSocket: SSL_connect error 5, errno=111
+01-02 00:15:55.278  1949  3588 W DnsTlsSocket: SSL_connect error 5, errno=111
+01-02 00:15:57.390  5435  5506 E Nimble  : 	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)
+01-02 00:17:01.394  5435  5484 E Nimble  : 	at com.android.okhttp.internal.http.RouteSelector.resetNextInetSocketAddress(RouteSelector.java:175)

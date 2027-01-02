@@ -1,4 +1,6 @@
 WROTE data_only/data/data/ux/flows/mainflow/gamemodes/fut/play/play.nav 1001
 WROTE data_only/data/data/ux/flows/mainflow/gamemodes/fut/pregame/pregame.nav 18763
+WROTE data_only/data/data/ux/flows/mainflow/gamemodes/pregame/matchmaking/checkwifi.nav 984
+WROTE data_only/data/data/ux/flows/mainflow/gamemodes/pregame/matchmaking/matchmaking.nav 5363
 WROTE data_only/data/data/ux/flows/mainflow/gamemodes/pregame/p2pexchange/p2pexchange.nav 3048
-COUNT 3
+COUNT 5
