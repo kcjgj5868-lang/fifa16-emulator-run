@@ -53,7 +53,11 @@ timeout 400 adb install -r app.apk 2>&1 | tail -2
 timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
 timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTERNAL_STORAGE || true
 echo "=== patch installed lib in place ==="
-LIB=$(timeout 60 adb shell "find /data/app -name libfifa.so -path '*arm*' 2>/dev/null | head -1" | tr -d '\r')
+timeout 60 adb shell "find /data/app -name '*.so' 2>/dev/null | head -20" > so_list.txt || true
+cat so_list.txt
+unzip -lv app.apk 2>/dev/null | grep -i libfifa > apk_lib.txt || true
+cat apk_lib.txt
+LIB=$(timeout 60 adb shell "find /data/app -name libfifa.so 2>/dev/null | head -1" | tr -d '\r')
 echo "LIB=$LIB"
 note "LIB=$LIB"
 timeout 120 adb push libfifa_patched.so /data/local/tmp/libfifa.so || true
@@ -66,7 +70,16 @@ echo "=== run ==="
 timeout 60 adb logcat -c || true
 timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
-sleep 75
+sleep 55
+shot 0
+timeout 120 adb shell input tap 320 232 || true
+sleep 8
+timeout 120 adb shell input tap 337 220 || true
+sleep 10
+timeout 120 adb shell input tap 208 138 || true
+sleep 2
+timeout 120 adb shell input tap 320 271 || true
+sleep 14
 shot 1
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell input tap 320 248 || true
@@ -79,7 +92,7 @@ timeout 120 adb logcat -d > log.txt 2>/dev/null || true
 grep -i -E "making connection|Direct IP|DIRECTIP|console|PrivateMatch|PeerConnection" log.txt | tail -40 > dip3.txt || true
 note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-400)"
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
+git add -A shot*.png so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 exit 0
