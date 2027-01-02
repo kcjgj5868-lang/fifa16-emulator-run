@@ -71,27 +71,38 @@ note "LIBMD5=$(cat libmd5.txt | tr -d '\n' | cut -c1-80)"
 echo "=== run ==="
 timeout 60 adb logcat -c || true
 cat > l3600.py <<'PYSRV'
-import socket, time
-s = socket.socket()
-s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-s.bind(('0.0.0.0', 3600))
-s.listen(5)
-s.settimeout(1.0)
-end = time.time() + 260
-out = open('nc3600.txt', 'w', buffering=1)
-out.write('listening\n')
+import socket, select, time
+ports = [3600, 3659, 25200, 42230]
+socks = []
+for p in ports:
+    try:
+        s = socket.socket()
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(('0.0.0.0', p))
+        s.listen(5)
+        socks.append(s)
+    except Exception as e:
+        open('nc3600.txt', 'a').write('bind_fail %d %s\n' % (p, e))
+out = open('nc3600.txt', 'a', buffering=1)
+out.write('listening on %s\n' % ports)
+end = time.time() + 300
 while time.time() < end:
     try:
-        c, a = s.accept()
-    except socket.timeout:
-        continue
-    out.write('CONNECT from %s\n' % str(a))
-    c.settimeout(3)
-    try:
-        out.write('DATA %r\n' % c.recv(400))
-    except Exception as e:
-        out.write('recv_err %s\n' % e)
-    c.close()
+        r, _, _ = select.select(socks, [], [], 1.0)
+    except Exception:
+        break
+    for s in r:
+        try:
+            c, a = s.accept()
+        except Exception:
+            continue
+        out.write('CONNECT from %s on %s\n' % (str(a), s.getsockname()))
+        c.settimeout(4)
+        try:
+            out.write('DATA %r\n' % c.recv(400))
+        except Exception as e:
+            out.write('recv_err %s\n' % e)
+        c.close()
 out.write('done\n')
 PYSRV
 nohup python3 l3600.py > /dev/null 2>&1 &
@@ -131,14 +142,16 @@ shot 7
 timeout 120 adb shell input tap 320 78 || true
 sleep 6
 shot 8
-sleep 8
-shot 9
 timeout 120 adb shell input tap 320 213 || true
+sleep 2
+timeout 120 adb shell input tap 150 305 || true
 sleep 6
+shot 9
+sleep 10
 shot 10
-sleep 12
+sleep 15
 shot 11
-sleep 18
+sleep 20
 shot 12
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net2.txt 2>/dev/null || true
