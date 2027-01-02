@@ -41,7 +41,7 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_mf.py "$MF" > dipin.txt 2>&1 || true
+python3 inject_cmds2.py "$MF" > dipin.txt 2>&1 || true
 cat dipin.txt
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
@@ -73,7 +73,11 @@ timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.WRITE_EXTER
 timeout 60 adb logcat -c || true
 timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
-sleep 50
+sleep 60
+shot 0a
+sleep 30
+shot 0b
+sleep 20
 timeout 120 adb shell input tap 337 220 || true
 sleep 10
 timeout 120 adb shell input tap 208 138 || true
@@ -81,16 +85,18 @@ sleep 2
 timeout 120 adb shell input tap 320 271 || true
 sleep 14
 shot 1
+timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600|25200"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell input tap 320 248 || true
-sleep 4
+sleep 6
 shot 2
+timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600|25200"' > net2.txt 2>/dev/null || true
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
 grep -i -E "console|DIRECTIP|Direct IP|PrivateMatch" log.txt | tail -30 > dip3.txt || true
 note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-400)"
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt keytool.txt sign.txt 2>/dev/null
+git add -A shot*.png net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt keytool.txt sign.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
