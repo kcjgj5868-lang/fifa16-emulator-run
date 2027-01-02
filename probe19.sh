@@ -22,8 +22,7 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_dip12.py "$MF" > dipin.txt 2>&1 || true
-cat dipin.txt
+echo NOINJECT > dipin.txt
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
 timeout 300 adb push data_only/data/. /sdcard/Android/data/com.ea.gp.fifaworld/ || true
@@ -36,6 +35,9 @@ ENABLED_CHANNELS="Default|VictoryClient|OnlineFlow|FeFlow|FUT|Audio|Online|Gamep
 
 [ONLINE]
 CONSOLE=1
+DIRECTIP_ADDR=10.0.2.2
+DIRECTIP_PORT=3600
+DIRECTIP_HOST=1
 LOGGING=1
 SCREENDEBUG=1
 FORCE_DEMANGLER=1
@@ -99,8 +101,6 @@ timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
 sleep 40
 shot 0
-sleep 15
-shot 1
 timeout 120 adb shell input tap 320 232 || true
 sleep 8
 timeout 120 adb shell input tap 337 220 || true
@@ -108,18 +108,23 @@ sleep 10
 timeout 120 adb shell input tap 208 138 || true
 sleep 2
 timeout 120 adb shell input tap 320 271 || true
+sleep 10
+shot 1
+timeout 120 adb shell input tap 250 103 || true
 sleep 8
 shot 2
-sleep 12
+timeout 120 adb shell input tap 183 308 || true
+sleep 8
 shot 3
-sleep 15
+timeout 120 adb shell input tap 320 80 || true
+sleep 8
 shot 4
-sleep 15
+timeout 120 adb shell input tap 320 213 || true
+sleep 5
+timeout 120 adb shell input tap 320 213 || true
+sleep 10
 shot 5
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
-timeout 60 adb shell input tap 320 248 || true
-sleep 6
-shot 2
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net2.txt 2>/dev/null || true
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
 note "PID=$(cat pid1.txt)"
@@ -144,7 +149,9 @@ for f in $(timeout 60 adb shell 'find /sdcard/Android/data/com.ea.gp.fifaworld /
 done
 grep -i -E "DIP10|console|directip|unknown|command" glog.txt | tail -60 > glog_hits.txt || true
 cat glog_hits.txt
-git add -A nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
+timeout 60 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/files/Settings* 2>/dev/null | head -c 3000' > settings_head.txt || true
+timeout 60 adb shell 'cat /sdcard/Android/data/com.ea.gp.fifaworld/user.ini' > userini.txt || true
+git add -A settings_head.txt userini.txt nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 exit 0
