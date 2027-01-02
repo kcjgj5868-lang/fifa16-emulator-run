@@ -1,0 +1,6 @@
+/data/app/com.ea.gp.fifaworld-zuonCP8xWGh_EyviCy-wVQ==/lib/arm/libcrashlytics.so
+/data/app/com.ea.gp.fifaworld-zuonCP8xWGh_EyviCy-wVQ==/lib/arm/libpv.so
+/data/app/com.ea.gp.fifaworld-zuonCP8xWGh_EyviCy-wVQ==/lib/arm/libcrashlytics-envelope.so
+/data/app/com.ea.gp.fifaworld-zuonCP8xWGh_EyviCy-wVQ==/lib/arm/libgnustl_shared.so
+/data/app/com.ea.gp.fifaworld-zuonCP8xWGh_EyviCy-wVQ==/lib/arm/libfifa.so
+/data/app/com.ea.gp.fifaworld-zuonCP8xWGh_EyviCy-wVQ==/lib/arm/libnimble.so
