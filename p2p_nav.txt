@@ -1,0 +1,117 @@
+{
+    "name": "P2PExchange",
+    "initial":
+    {
+        "targets": ["TeamExchangeRedirect"]
+    },
+    "states":
+    [
+        {
+            "name": "TeamExchangeRedirect",
+            "onEnter":
+            [
+                ["invoke", ["evt_redirect"]]
+            ],
+            "transitions":
+            [
+                {
+                    "event":   "evt_redirect",
+                    "cond":    ["==", ".gamemode", "real"],
+                    "targets": ["WaitForTeamExchange"]
+                },
+                {
+                    "event":   "evt_redirect",
+                    "cond":    ["==", ".gamemode", "fut"],
+                    "targets": ["DownloadOpponentClubInfo"]
+                }
+            ]
+        },
+        {
+            "name": "DownloadOpponentClubInfo",
+            "onEnter":
+            [
+                ["GetOpponentInfo"]
+            ],
+            "transitions":
+            [
+                {
+                    "event":   "evt_opponent_club_info_recvd",
+                    "targets": ["WaitForTeamExchange"]
+                },
+				{				
+					"event":   "evt_opponent_club_info_failed",
+                    "targets": ["P2PExchangeFail"]
+				}
+            ]
+        },
+        {
+            "name": "WaitForTeamExchange",
+            "onEnter":
+            [
+                ["LoadOpponentSquadNoParam"],
+                ["beginTeamExchange"]
+            ],
+            "transitions":
+            [
+                {
+                    "event":   "evt_team_exchange_complete",
+                    "targets": ["P2PExchangeSuccess"]
+                },
+                {
+                    "event":   "evt_team_exchange_failure",
+                    "targets": ["P2PExchangeFail"]
+                }
+            ]
+        },
+        {
+            "name": "P2PExchangeSuccess",
+            "onEnter":
+            [
+                ["invoke", ["evt_on_p2p_exchange_success"]]
+            ],
+            "transitions":
+            [
+                {
+                    "event":   "evt_on_p2p_exchange_success",
+                    "targets": ["out_p2p_exchange_success"]
+                }
+            ]
+        },
+        {
+            "name": "P2PExchangeFail",
+            "onEnter":
+            [
+                ["showWarning",
+					[
+						{
+							"title":      "LTXT_POP_P2P_DISCONNECT",
+							"message":    "LTXT_POP_P2P_DISCONNECT_MESSAGE",
+							"buttons":
+							[
+								{
+									"label": "LTXT_PREMATCH_EXIT_SESSION",
+									"clickEvents":
+									[
+										"array",
+										"evt_on_p2p_exchange_fail"
+									]
+								}
+							]
+						}
+					]
+				]
+            ],
+			"onExit":
+            [
+                ["hideWarning"]
+			],
+            "transitions":
+            [
+                {
+                    "event":   "evt_on_p2p_exchange_fail",
+                    "targets": ["out_p2p_exchange_fail"]
+                }
+            ]
+        }
+    ]
+}
