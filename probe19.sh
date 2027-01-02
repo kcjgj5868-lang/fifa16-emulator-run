@@ -33,7 +33,7 @@ MMF=data_only/data/data/ux/flows/mainflow/gamemodes/pregame/matchmaking/matchmak
 python3 navfriendly.py "$MMF" > navfriend.txt 2>&1 || true
 note "NAVFRIEND=$(tr '\n' '|' < navfriend.txt | cut -c1-150)"
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_console.py "$MF" > dipin.txt 2>&1 || true
+python3 inject_console2.py "$MF" > dipin.txt 2>&1 || true
 cat dipin.txt
 note "DIPIN=$(tr '\n' '|' < dipin.txt | cut -c1-150)"
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
@@ -56,7 +56,7 @@ CONNECTION_TIMEOUT=5
 INI
 timeout 120 adb push user_sel.ini /sdcard/Android/data/com.ea.gp.fifaworld/user.ini || true
 timeout 60 adb shell 'chmod -R 777 /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld' || true
-timeout 60 adb shell rm -f /sdcard/dip.txt || true
+timeout 60 adb shell rm -f /sdcard/dip.txt /sdcard/Android/data/com.ea.gp.fifaworld/dip.txt || true
 timeout 120 adb uninstall com.ea.gp.fifaworld || true
 timeout 300 adb install -r app.apk 2>&1 | tail -1
 timeout 60 adb shell pm grant com.ea.gp.fifaworld android.permission.READ_EXTERNAL_STORAGE || true
@@ -72,14 +72,14 @@ sleep 2
 timeout 120 adb shell input tap 320 271 || true
 sleep 14
 shot 1
-timeout 60 adb shell cat /sdcard/dip.txt > dip1.txt 2>/dev/null || true
+timeout 60 adb shell cat /sdcard/Android/data/com.ea.gp.fifaworld/dip.txt > dip1.txt 2>/dev/null || true
 note "DIP1=$(tr '\n' '|' < dip1.txt | cut -c1-800)"
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "25200|udp|UDP"' > net1.txt 2>/dev/null || true
 note "NET1=$(tr '\n' '|' < net1.txt | cut -c1-400)"
 timeout 120 adb shell input tap 250 103 || true
 sleep 12
 shot 2
-timeout 60 adb shell cat /sdcard/dip.txt > dip2.txt 2>/dev/null || true
+timeout 60 adb shell cat /sdcard/Android/data/com.ea.gp.fifaworld/dip.txt > dip2.txt 2>/dev/null || true
 note "DIP2=$(tr '\n' '|' < dip2.txt | cut -c1-800)"
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "25200|udp|UDP"' > net2.txt 2>/dev/null || true
 note "NET2=$(tr '\n' '|' < net2.txt | cut -c1-400)"
@@ -90,8 +90,11 @@ note "PID=$(cat pid1.txt)"
 timeout 120 adb logcat -d > log.txt 2>/dev/null || true
 grep -i -E "\[DIP\]|DebugConsole|DIRECTIP|Direct IP|demangler|listening|socket" log.txt | tail -60 > dip3.txt || true
 note "DIPLOG=$(tr '\n' '|' < dip3.txt | cut -c1-900)"
+timeout 60 adb shell "ls -l /sdcard/Android/data/com.ea.gp.fifaworld/logs 2>/dev/null" > logfiles.txt || true
+timeout 120 adb shell "cat /sdcard/Android/data/com.ea.gp.fifaworld/logs/*.txt 2>/dev/null | tail -200" > gamelog.txt || true
+note "GAMELOG=$(tr '\n' '|' < gamelog.txt | cut -c1-600)"
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png log.txt dip1.txt dip2.txt dip3.txt net1.txt net2.txt pid1.txt navcopy.txt navflip.txt navfriend.txt dipin.txt 2>/dev/null
+git add -A shot*.png log.txt dip1.txt dip2.txt dip3.txt net1.txt net2.txt pid1.txt navcopy.txt navflip.txt navfriend.txt dipin.txt gamelog.txt logfiles.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 python3 - <<'PYOUT'
