@@ -142,18 +142,23 @@ shot 7
 timeout 120 adb shell input tap 320 78 || true
 sleep 6
 shot 8
-timeout 120 adb shell input keyevent 96 || true
+timeout 120 adb shell input tap 320 213 || true
+sleep 1
+timeout 120 adb shell input tap 320 213 || true
+sleep 1
+timeout 120 adb shell input tap 320 213 || true
 sleep 4
 shot 9
-timeout 120 adb shell input keyevent 96 || true
-sleep 6
+timeout 120 adb shell input keyevent 108 || true
+sleep 4
 shot 10
+timeout 120 adb shell input keyevent 66 || true
+sleep 4
+shot 11
 timeout 120 adb shell input keyevent 23 || true
 sleep 6
-shot 11
-sleep 12
 shot 12
-sleep 15
+sleep 12
 shot 13
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net2.txt 2>/dev/null || true
