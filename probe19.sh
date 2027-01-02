@@ -116,14 +116,26 @@ shot 2
 timeout 120 adb shell input tap 183 308 || true
 sleep 8
 shot 3
-timeout 120 adb shell input tap 320 80 || true
-sleep 8
+timeout 120 adb shell input tap 320 70 || true
+sleep 4
 shot 4
-timeout 120 adb shell input tap 320 213 || true
+timeout 120 adb shell input tap 150 305 || true
 sleep 5
-timeout 120 adb shell input tap 320 213 || true
-sleep 10
 shot 5
+timeout 120 adb shell input tap 320 160 || true
+sleep 4
+shot 6
+timeout 120 adb shell input tap 150 305 || true
+sleep 5
+shot 7
+timeout 120 adb shell input tap 320 160 || true
+sleep 4
+shot 8
+timeout 120 adb shell input tap 150 305 || true
+sleep 6
+shot 9
+sleep 12
+shot 10
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net1.txt 2>/dev/null || true
 timeout 60 adb shell 'netstat -anp 2>/dev/null | grep -E "fifaworld|3600"' > net2.txt 2>/dev/null || true
 timeout 60 adb shell pidof com.ea.gp.fifaworld > pid1.txt || true
