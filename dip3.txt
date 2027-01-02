@@ -1,8 +1,0 @@
-01-02 02:03:50.794  5554  5637 I wrap_puts: [SORIN]FEThread waiting for other threads...
-01-02 02:03:50.794  5554  5638 I wrap_puts: [SORIN]InputThread waiting for other threads...
-01-02 02:03:51.675  5554  5638 I wrap_puts: [SORIN]InputThread waiting... DONE
-01-02 02:03:51.676  5554  5637 I wrap_puts: [SORIN]FEThread waiting... DONE
-01-02 02:05:31.212  5554  5635 I F16Preview: draw: slot=2 waiting for preview runtime
-01-02 02:05:31.212  5554  5635 I F16Preview: draw: slot=3 waiting for preview runtime
-01-02 02:05:46.926  5554  5635 I F16Preview: draw: slot=1 waiting for preview runtime
-01-02 02:05:46.926  5554  5635 I F16Preview: draw: slot=4 waiting for preview runtime
