@@ -1,77 +1,77 @@
 ===== /data/data/com.ea.gp.fifaworld/files/f16preview/preview_internal.log
-[000001 +0000009ms][INFO] ========== FIFA16 Preview session start ==========
-[000002 +0000012ms][INFO] build=player-preview-proxy-v7.11-gpuautodual-direct renderer=direct-compat/4worker/v4pack/native-input infoLogs=on
-[000003 +0000012ms][INFO] startup: first intercepted swap; zero FIFA code patches are performed here
-[000004 +0000014ms][INFO] logging: public Documents sink ready at /storage/emulated/0/Documents/FIFA16Preview/preview.log
-[000005 +0000014ms][INFO] hook: warmup pass-through active for first 30 swaps
-[000006 +0000015ms][INFO] hook: resolved real eglSwapBuffers=0xcc0cdd1d
-[000007 +0092769ms][INFO] gfx.resolve: EGL/GLES API ready
-[000008 +0092773ms][INFO] draw: slot=2 waiting for preview runtime
-[000009 +0092773ms][INFO] draw: slot=3 waiting for preview runtime
-[000010 +0092776ms][INFO] touch.hook: raw TouchSurface pointer observer active target=0xcc3cb510
-[000011 +0092777ms][INFO] dynamic.resolve: begin playerId=231866 team=241 kit=0
-[000012 +0092784ms][INFO] dynamic.resolve: begin playerId=231747 team=243 kit=1
-[000013 +0094363ms][INFO] db.resolve: player=231866 team=241 teamAsset=241 kit=0 hqHead=0 eye=3 hairType=65 shoe=69 collar=0 dbSource=external
-[000014 +0094363ms][INFO] db.resolve: head=data/sceneassets/heads/head_1526_1.rx3
-[000015 +0094363ms][INFO] db.resolve: face=data/sceneassets/faces/face_0_1_0_1_0_0_6_0_4_textures.rx3
-[000016 +0094363ms][INFO] db.resolve: kit=data/sceneassets/kit/kit_241_0_0.rx3
-[000017 +0094363ms][INFO] asset.resolve: database source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/db/fifa_ng_db.db bytes=10354072 fp=0xbf930a31
-[000018 +0094363ms][INFO] asset.resolve: head source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/heads/head_231866_0.rx3 bytes=115149 fp=0x6b366290
-[000019 +0094363ms][INFO] asset.resolve: face source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/faces/face_231866_0_0_0_0_0_0_0_0_textures.rx3 bytes=109911 fp=0x323f3f37
-[000020 +0094363ms][INFO] asset.resolve: eyes source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/heads/eyes_3_1_textures.rx3 bytes=87680 fp=0x81475eac
-[000021 +0094374ms][INFO] asset.resolve: hair.mesh source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/hair/hair_231866_0_0.rx3 bytes=171752 fp=0x5fbd9b78
-[000022 +0094375ms][INFO] asset.resolve: hair.texture source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/hair/hair_231866_0_textures.rx3 bytes=114560 fp=0x46989ff5
-[000023 +0094375ms][INFO] asset.resolve: kit source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/kit/kit_241_0_0.rx3 bytes=1610574 fp=0x72d8edff
-[000024 +0094375ms][INFO] asset.resolve: jersey source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/jersey_0_0_0_0_0_0.rx3 bytes=78704 fp=0x33983b76
-[000025 +0094375ms][INFO] asset.resolve: arms source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/arms_0_0.rx3 bytes=87058 fp=0xdbc80b28
-[000026 +0094375ms][INFO] asset.resolve: shorts source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/shorts_0_0.rx3 bytes=55392 fp=0x66044f36
-[000027 +0094376ms][INFO] asset.resolve: legs source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/legs_0_0.rx3 bytes=49728 fp=0x99583676
-[000028 +0094376ms][INFO] asset.resolve: socks source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/sock_0_0.rx3 bytes=77056 fp=0x180d566b
-[000029 +0094376ms][INFO] asset.resolve: shoe source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/shoe/shoe_69.rx3 bytes=158624 fp=0x1ac74987
-[000030 +0094376ms][INFO] dynamic.cache: MISS->rebuilt path=/data/data/com.ea.gp.fifaworld/files/f16preview/player_231866_t241_k0_v12.f16p signature=0xca73cf77 bytes=7461748 resolveBuildMs=1586
-[000031 +0094411ms][INFO] gl.program: GPU rejected native-default shader, trying compatibility path: Precisions for uniform uMatType do not match between the vertex and fragment shader
+[000001 +0000000ms][INFO] ========== FIFA16 Preview session start ==========
+[000002 +0000002ms][INFO] build=player-preview-proxy-v7.11-gpuautodual-direct renderer=direct-compat/4worker/v4pack/native-input infoLogs=on
+[000003 +0000003ms][INFO] startup: first intercepted swap; zero FIFA code patches are performed here
+[000004 +0000003ms][INFO] logging: public Documents sink ready at /storage/emulated/0/Documents/FIFA16Preview/preview.log
+[000005 +0000003ms][INFO] hook: warmup pass-through active for first 30 swaps
+[000006 +0000004ms][INFO] hook: resolved real eglSwapBuffers=0xd24a8d1d
+[000007 +0092387ms][INFO] gfx.resolve: EGL/GLES API ready
+[000008 +0092389ms][INFO] draw: slot=2 waiting for preview runtime
+[000009 +0092389ms][INFO] draw: slot=3 waiting for preview runtime
+[000010 +0092390ms][INFO] touch.hook: raw TouchSurface pointer observer active target=0xcfbff510
+[000011 +0092391ms][INFO] dynamic.resolve: begin playerId=231866 team=241 kit=0
+[000012 +0092400ms][INFO] dynamic.resolve: begin playerId=231747 team=243 kit=1
+[000013 +0093322ms][INFO] db.resolve: player=231866 team=241 teamAsset=241 kit=0 hqHead=0 eye=3 hairType=65 shoe=69 collar=0 dbSource=external
+[000014 +0093322ms][INFO] db.resolve: head=data/sceneassets/heads/head_1526_1.rx3
+[000015 +0093322ms][INFO] db.resolve: face=data/sceneassets/faces/face_0_1_0_1_0_0_6_0_4_textures.rx3
+[000016 +0093322ms][INFO] db.resolve: kit=data/sceneassets/kit/kit_241_0_0.rx3
+[000017 +0093322ms][INFO] asset.resolve: database source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/db/fifa_ng_db.db bytes=10354072 fp=0xbf930a31
+[000018 +0093322ms][INFO] asset.resolve: head source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/heads/head_231866_0.rx3 bytes=115149 fp=0x6b366290
+[000019 +0093322ms][INFO] asset.resolve: face source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/faces/face_231866_0_0_0_0_0_0_0_0_textures.rx3 bytes=109911 fp=0x323f3f37
+[000020 +0093322ms][INFO] asset.resolve: eyes source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/heads/eyes_3_1_textures.rx3 bytes=87680 fp=0x81475eac
+[000021 +0093322ms][INFO] asset.resolve: hair.mesh source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/hair/hair_231866_0_0.rx3 bytes=171752 fp=0x5fbd9b78
+[000022 +0093322ms][INFO] asset.resolve: hair.texture source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/hair/hair_231866_0_textures.rx3 bytes=114560 fp=0x46989ff5
+[000023 +0093322ms][INFO] asset.resolve: kit source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/kit/kit_241_0_0.rx3 bytes=1610574 fp=0x72d8edff
+[000024 +0093322ms][INFO] asset.resolve: jersey source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/jersey_0_0_0_0_0_0.rx3 bytes=78704 fp=0x33983b76
+[000025 +0093322ms][INFO] asset.resolve: arms source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/arms_0_0.rx3 bytes=87058 fp=0xdbc80b28
+[000026 +0093322ms][INFO] asset.resolve: shorts source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/shorts_0_0.rx3 bytes=55392 fp=0x66044f36
+[000027 +0093323ms][INFO] asset.resolve: legs source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/legs_0_0.rx3 bytes=49728 fp=0x99583676
+[000028 +0093323ms][INFO] asset.resolve: socks source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/sock_0_0.rx3 bytes=77056 fp=0x180d566b
+[000029 +0093323ms][INFO] asset.resolve: shoe source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/shoe/shoe_69.rx3 bytes=158624 fp=0x1ac74987
+[000030 +0093323ms][INFO] dynamic.cache: MISS->rebuilt path=/data/data/com.ea.gp.fifaworld/files/f16preview/player_231866_t241_k0_v12.f16p signature=0xca73cf77 bytes=7461748 resolveBuildMs=931
+[000031 +0093340ms][INFO] gl.program: GPU rejected native-default shader, trying compatibility path: Precisions for uniform uMatType do not match between the vertex and fragment shader
 
-[000032 +0094418ms][INFO] gl.program: selected precision-safe shader for current GPU/context
-[000033 +0094437ms][INFO] draw: slot=2 first DIRECT preview frame viewport=640x320 meshes=7 textures=6 gen=2
-[000034 +0094477ms][INFO] db.resolve: player=231747 team=243 teamAsset=243 kit=1 hqHead=0 eye=9 hairType=82 shoe=189 collar=0 dbSource=external
-[000035 +0094477ms][INFO] db.resolve: head=data/sceneassets/heads/head_1016_1.rx3
-[000036 +0094477ms][INFO] db.resolve: face=data/sceneassets/faces/face_0_1_0_0_0_0_6_0_8_textures.rx3
-[000037 +0094477ms][INFO] db.resolve: kit=data/sceneassets/kit/kit_243_1_0.rx3
-[000038 +0094478ms][INFO] asset.resolve: database source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/db/fifa_ng_db.db bytes=10354072 fp=0xbf930a31
-[000039 +0094478ms][INFO] asset.resolve: head source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/heads/head_231747_0.rx3 bytes=90050 fp=0x1a4ae2c4
-[000040 +0094478ms][INFO] asset.resolve: face source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/faces/face_231747_0_0_0_0_0_0_0_0_textures.rx3 bytes=756428 fp=0x07e03a5f
-[000041 +0094478ms][INFO] asset.resolve: eyes source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/heads/eyes_9_1_textures.rx3 bytes=2399 fp=0x3d6b610a
-[000042 +0094478ms][INFO] asset.resolve: hair.mesh source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/hair/hair_231747_0_0.rx3 bytes=99126 fp=0x8fcc47b7
-[000043 +0094478ms][INFO] asset.resolve: hair.texture source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/hair/hair_231747_0_textures.rx3 bytes=483756 fp=0x85831bc5
-[000044 +0094478ms][INFO] asset.resolve: kit source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/kit/kit_243_1_0.rx3 bytes=1254734 fp=0xfc46304d
-[000045 +0094479ms][INFO] asset.resolve: jersey source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/jersey_0_0_0_0_1_0.rx3 bytes=83392 fp=0x143e0683
-[000046 +0094479ms][INFO] asset.resolve: arms source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/arms_0_0.rx3 bytes=87058 fp=0xdbc80b28
-[000047 +0094479ms][INFO] asset.resolve: shorts source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/shorts_0_0.rx3 bytes=55392 fp=0x66044f36
-[000048 +0094479ms][INFO] asset.resolve: legs source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/legs_0_2.rx3 bytes=40576 fp=0x7e2567cc
-[000049 +0094479ms][INFO] asset.resolve: socks source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/sock_0_2.rx3 bytes=79696 fp=0x6c140751
-[000050 +0094479ms][INFO] asset.resolve: shoe source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/shoe/shoe_189.rx3 bytes=84319 fp=0x807d0abe
-[000051 +0094479ms][INFO] dynamic.cache: MISS->rebuilt path=/data/data/com.ea.gp.fifaworld/files/f16preview/player_231747_t243_k1_v12.f16p signature=0x6bbd60bf bytes=16205416 resolveBuildMs=1694
-[000052 +0094664ms][INFO] draw: slot=2 first DIRECT model draw completed without GL error
-[000053 +0094707ms][INFO] draw: slot=3 first DIRECT preview frame viewport=640x320 meshes=7 textures=6 gen=2
-[000054 +0094872ms][INFO] draw: slot=3 first DIRECT model draw completed without GL error
-[000055 +0103252ms][INFO] runtime.cleanup: slot=2 GPU/pending resources released
-[000056 +0103254ms][INFO] runtime.cleanup: slot=3 GPU/pending resources released
-[000057 +0103254ms][INFO] runtime.cleanup: shared DB/VFS resources released (all slots idle)
-[000058 +0103593ms][INFO] draw: slot=1 waiting for preview runtime
-[000059 +0103593ms][INFO] draw: slot=4 waiting for preview runtime
-[000060 +0103596ms][INFO] dynamic.resolve: begin playerId=231866 team=241 kit=0
-[000061 +0103596ms][INFO] dynamic.resolve: begin playerId=231747 team=243 kit=1
-[000062 +0104443ms][INFO] db.resolve: player=231747 team=243 teamAsset=243 kit=1 hqHead=0 eye=9 hairType=82 shoe=189 collar=0 dbSource=external
-[000063 +0104443ms][INFO] db.resolve: head=data/sceneassets/heads/head_1016_1.rx3
-[000064 +0104444ms][INFO] db.resolve: face=data/sceneassets/faces/face_0_1_0_0_0_0_6_0_8_textures.rx3
-[000065 +0104447ms][INFO] db.resolve: kit=data/sceneassets/kit/kit_243_1_0.rx3
-[000066 +0104448ms][INFO] dynamic.cache: HIT path=/data/data/com.ea.gp.fifaworld/files/f16preview/player_231747_t243_k1_v12.f16p signature=0x6bbd60bf bytes=16205416 resolveBuildMs=848
-[000067 +0104470ms][INFO] db.resolve: player=231866 team=241 teamAsset=241 kit=0 hqHead=0 eye=3 hairType=65 shoe=69 collar=0 dbSource=external
-[000068 +0104470ms][INFO] db.resolve: head=data/sceneassets/heads/head_1526_1.rx3
-[000069 +0104471ms][INFO] db.resolve: face=data/sceneassets/faces/face_0_1_0_1_0_0_6_0_4_textures.rx3
-[000070 +0104471ms][INFO] db.resolve: kit=data/sceneassets/kit/kit_241_0_0.rx3
-[000071 +0104471ms][INFO] dynamic.cache: HIT path=/data/data/com.ea.gp.fifaworld/files/f16preview/player_231866_t241_k0_v12.f16p signature=0xca73cf77 bytes=7461748 resolveBuildMs=874
-[000072 +0104482ms][INFO] draw: slot=1 first DIRECT preview frame viewport=640x320 meshes=7 textures=6 gen=2
-[000073 +0104534ms][INFO] draw: slot=1 first DIRECT model draw completed without GL error
-[000074 +0104535ms][INFO] draw: slot=4 first DIRECT preview frame viewport=640x320 meshes=7 textures=6 gen=2
-[000075 +0104539ms][INFO] draw: slot=4 first DIRECT model draw completed without GL error
+[000032 +0093344ms][INFO] gl.program: selected precision-safe shader for current GPU/context
+[000033 +0093352ms][INFO] draw: slot=2 first DIRECT preview frame viewport=640x320 meshes=7 textures=6 gen=2
+[000034 +0093449ms][INFO] db.resolve: player=231747 team=243 teamAsset=243 kit=1 hqHead=0 eye=9 hairType=82 shoe=189 collar=0 dbSource=external
+[000035 +0093449ms][INFO] db.resolve: head=data/sceneassets/heads/head_1016_1.rx3
+[000036 +0093449ms][INFO] db.resolve: face=data/sceneassets/faces/face_0_1_0_0_0_0_6_0_8_textures.rx3
+[000037 +0093449ms][INFO] db.resolve: kit=data/sceneassets/kit/kit_243_1_0.rx3
+[000038 +0093449ms][INFO] asset.resolve: database source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/db/fifa_ng_db.db bytes=10354072 fp=0xbf930a31
+[000039 +0093449ms][INFO] asset.resolve: head source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/heads/head_231747_0.rx3 bytes=90050 fp=0x1a4ae2c4
+[000040 +0093449ms][INFO] asset.resolve: face source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/faces/face_231747_0_0_0_0_0_0_0_0_textures.rx3 bytes=756428 fp=0x07e03a5f
+[000041 +0093449ms][INFO] asset.resolve: eyes source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/heads/eyes_9_1_textures.rx3 bytes=2399 fp=0x3d6b610a
+[000042 +0093449ms][INFO] asset.resolve: hair.mesh source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/hair/hair_231747_0_0.rx3 bytes=99126 fp=0x8fcc47b7
+[000043 +0093449ms][INFO] asset.resolve: hair.texture source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/hair/hair_231747_0_textures.rx3 bytes=483756 fp=0x85831bc5
+[000044 +0093450ms][INFO] asset.resolve: kit source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/kit/kit_243_1_0.rx3 bytes=1254734 fp=0xfc46304d
+[000045 +0093450ms][INFO] asset.resolve: jersey source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/jersey_0_0_0_0_1_0.rx3 bytes=83392 fp=0x143e0683
+[000046 +0093450ms][INFO] asset.resolve: arms source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/arms_0_0.rx3 bytes=87058 fp=0xdbc80b28
+[000047 +0093450ms][INFO] asset.resolve: shorts source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/shorts_0_0.rx3 bytes=55392 fp=0x66044f36
+[000048 +0093450ms][INFO] asset.resolve: legs source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/legs_0_2.rx3 bytes=40576 fp=0x7e2567cc
+[000049 +0093450ms][INFO] asset.resolve: socks source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/body/sock_0_2.rx3 bytes=79696 fp=0x6c140751
+[000050 +0093450ms][INFO] asset.resolve: shoe source=external path=/storage/emulated/0/Android/data/com.ea.gp.fifaworld/data/sceneassets/shoe/shoe_189.rx3 bytes=84319 fp=0x807d0abe
+[000051 +0093450ms][INFO] dynamic.cache: MISS->rebuilt path=/data/data/com.ea.gp.fifaworld/files/f16preview/player_231747_t243_k1_v12.f16p signature=0x6bbd60bf bytes=16205416 resolveBuildMs=1048
+[000052 +0093574ms][INFO] draw: slot=2 first DIRECT model draw completed without GL error
+[000053 +0093600ms][INFO] draw: slot=3 first DIRECT preview frame viewport=640x320 meshes=7 textures=6 gen=2
+[000054 +0093714ms][INFO] draw: slot=3 first DIRECT model draw completed without GL error
+[000055 +0102373ms][INFO] runtime.cleanup: slot=2 GPU/pending resources released
+[000056 +0102374ms][INFO] runtime.cleanup: slot=3 GPU/pending resources released
+[000057 +0102374ms][INFO] runtime.cleanup: shared DB/VFS resources released (all slots idle)
+[000058 +0102676ms][INFO] draw: slot=1 waiting for preview runtime
+[000059 +0102676ms][INFO] draw: slot=4 waiting for preview runtime
+[000060 +0102676ms][INFO] dynamic.resolve: begin playerId=231866 team=241 kit=0
+[000061 +0102676ms][INFO] dynamic.resolve: begin playerId=231747 team=243 kit=1
+[000062 +0103184ms][INFO] db.resolve: player=231866 team=241 teamAsset=241 kit=0 hqHead=0 eye=3 hairType=65 shoe=69 collar=0 dbSource=external
+[000063 +0103184ms][INFO] db.resolve: head=data/sceneassets/heads/head_1526_1.rx3
+[000064 +0103184ms][INFO] db.resolve: face=data/sceneassets/faces/face_0_1_0_1_0_0_6_0_4_textures.rx3
+[000065 +0103184ms][INFO] db.resolve: kit=data/sceneassets/kit/kit_241_0_0.rx3
+[000066 +0103184ms][INFO] dynamic.cache: HIT path=/data/data/com.ea.gp.fifaworld/files/f16preview/player_231866_t241_k0_v12.f16p signature=0xca73cf77 bytes=7461748 resolveBuildMs=508
+[000067 +0103191ms][INFO] db.resolve: player=231747 team=243 teamAsset=243 kit=1 hqHead=0 eye=9 hairType=82 shoe=189 collar=0 dbSource=external
+[000068 +0103191ms][INFO] db.resolve: head=data/sceneassets/heads/head_1016_1.rx3
+[000069 +0103192ms][INFO] db.resolve: face=data/sceneassets/faces/face_0_1_0_0_0_0_6_0_8_textures.rx3
+[000070 +0103192ms][INFO] db.resolve: kit=data/sceneassets/kit/kit_243_1_0.rx3
+[000071 +0103192ms][INFO] dynamic.cache: HIT path=/data/data/com.ea.gp.fifaworld/files/f16preview/player_231747_t243_k1_v12.f16p signature=0x6bbd60bf bytes=16205416 resolveBuildMs=516
+[000072 +0103212ms][INFO] draw: slot=1 first DIRECT preview frame viewport=640x320 meshes=7 textures=6 gen=2
+[000073 +0103261ms][INFO] draw: slot=1 first DIRECT model draw completed without GL error
+[000074 +0103261ms][INFO] draw: slot=4 first DIRECT preview frame viewport=640x320 meshes=7 textures=6 gen=2
+[000075 +0103262ms][INFO] draw: slot=4 first DIRECT model draw completed without GL error

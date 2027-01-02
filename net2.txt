@@ -1,3 +1,2 @@
-tcp6       0      1 ::ffff:192.168.23:40232 ::ffff:100.31.173.4:443 SYN_SENT    5864/com.ea.gp.fifaworld
-tcp6      32      0 ::ffff:192.168.23:60934 ::ffff:100.63.107.2:443 CLOSE_WAIT  5864/com.ea.gp.fifaworld
-udp        0      0 0.0.0.0:53416           0.0.0.0:*                           5864/com.ea.gp.fifaworld
+tcp6      32      0 ::ffff:192.168.23:33386 ::ffff:100.59.234.1:443 CLOSE_WAIT  5556/com.ea.gp.fifaworld
+udp        0      0 0.0.0.0:54667           0.0.0.0:*                           5556/com.ea.gp.fifaworld
