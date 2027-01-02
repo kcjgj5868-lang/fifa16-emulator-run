@@ -1,0 +1,6 @@
+SRC apkwork/lib/armeabi-v7a/libfifa.so md5 cff85e817403c93c958245a0c6bd5e08
+BAK libfifa_patched.so.bak md5 cff85e817403c93c958245a0c6bd5e08
+PATCHED libfifa_patched.so md5 489fb0b52a7e3b8ede1ff92c69877f3b
+OFFSET 0xade9c0
+BEFORE 10 4c 2d e9 08 b0 8d e2
+AFTER  01 00 a0 e3 1e ff 2f e1
