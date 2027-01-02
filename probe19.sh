@@ -22,7 +22,7 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_dip11.py "$MF" > dipin.txt 2>&1 || true
+python3 inject_dip12.py "$MF" > dipin.txt 2>&1 || true
 cat dipin.txt
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
@@ -68,6 +68,33 @@ cat libmd5.txt
 note "LIBMD5=$(cat libmd5.txt | tr -d '\n' | cut -c1-80)"
 echo "=== run ==="
 timeout 60 adb logcat -c || true
+cat > l3600.py <<'PYSRV'
+import socket, time
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(('0.0.0.0', 3600))
+s.listen(5)
+s.settimeout(1.0)
+end = time.time() + 260
+out = open('nc3600.txt', 'w', buffering=1)
+out.write('listening\n')
+while time.time() < end:
+    try:
+        c, a = s.accept()
+    except socket.timeout:
+        continue
+    out.write('CONNECT from %s\n' % str(a))
+    c.settimeout(3)
+    try:
+        out.write('DATA %r\n' % c.recv(400))
+    except Exception as e:
+        out.write('recv_err %s\n' % e)
+    c.close()
+out.write('done\n')
+PYSRV
+nohup python3 l3600.py > /dev/null 2>&1 &
+sleep 2
+cat nc3600.txt 2>/dev/null || true
 timeout 60 adb shell am start -n com.ea.gp.fifaworld/.fifa || true
 shot(){ timeout 120 adb exec-out screencap -p > shot$1.png || true; }
 sleep 40
@@ -117,7 +144,7 @@ for f in $(timeout 60 adb shell 'find /sdcard/Android/data/com.ea.gp.fifaworld /
 done
 grep -i -E "DIP10|console|directip|unknown|command" glog.txt | tail -60 > glog_hits.txt || true
 cat glog_hits.txt
-git add -A shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
+git add -A nc3600.txt l3600.py shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 exit 0
