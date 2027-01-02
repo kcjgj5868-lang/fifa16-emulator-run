@@ -22,7 +22,7 @@ tar -xf pack.tar -C obb_only obb || true
 tar -xf pack.tar -C data_only data || true
 python3 copy_nav.py obb_only/obb/main.13.com.ea.gp.fifaworld.obb data_only > navcopy.txt 2>&1 || true
 MF=data_only/data/data/ux/flows/mainflow/MainFlow.lua
-python3 inject_dip8.py "$MF" > dipin.txt 2>&1 || true
+python3 inject_dip9.py "$MF" > dipin.txt 2>&1 || true
 cat dipin.txt
 timeout 60 adb shell mkdir -p /sdcard/Android/obb/com.ea.gp.fifaworld /sdcard/Android/data/com.ea.gp.fifaworld || true
 timeout 500 adb push obb_only/obb/. /sdcard/Android/obb/com.ea.gp.fifaworld/ || true
@@ -92,7 +92,17 @@ timeout 120 adb logcat -d > log.txt 2>/dev/null || true
 grep -i -E "making connection|Direct IP|DIRECTIP|console|PrivateMatch|PeerConnection" log.txt | tail -40 > dip3.txt || true
 note "LOGHITS=$(tr '\n' '|' < dip3.txt | cut -c1-400)"
 git config user.email "ci@local"; git config user.name "ci"
-git add -A shot*.png so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
+timeout 60 adb shell "find /sdcard/Android/data/com.ea.gp.fifaworld -maxdepth 4 -type f \\( -name '*.log' -o -name '*.txt' \\) 2>/dev/null | head -20" > dlog_list.txt || true
+cat dlog_list.txt
+: > glog.txt
+while read -r f; do
+  [ -z "$f" ] && continue
+  echo "===== $f" >> glog.txt
+  timeout 60 adb shell "cat '$f'" >> glog.txt 2>&1 || true
+done < dlog_list.txt
+grep -i -E "console|command|directip|unknown|reveal" glog.txt | tail -40 > glog_hits.txt || true
+cat glog_hits.txt
+git add -A shot*.png glog.txt glog_hits.txt dlog_list.txt so_list.txt apk_lib.txt net1.txt net2.txt log.txt dip3.txt pid1.txt navcopy.txt dipin.txt patchdoc.txt libmd5.txt 2>/dev/null
 git commit -q -m "shots" && git push -q origin HEAD:main && echo PUSHED || echo PUSH_FAIL
 echo "--- notes ---"; cat $NOTE
 exit 0
