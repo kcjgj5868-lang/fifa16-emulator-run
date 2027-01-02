@@ -42,7 +42,7 @@
 						},
 						{
 							"event":   "online",
-							"targets": ["TeamSelect"]
+							"targets": ["PendingPeer"]
 						}
 					]
 				},
