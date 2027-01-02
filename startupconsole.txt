@@ -1,0 +1,5 @@
+showconsole
+DIRECTIP_HOST 1
+DIRECTIP_PORT 25200
+directip
+displaymemory full
